@@ -7,7 +7,18 @@ public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDr
     public int slotIndex;
     public ReserveBenchUI benchUI;
 
+    private static GameObject dragGhost;
+    private static RectTransform ghostRect;
+    private static Canvas rootCanvas;
     private bool isDragging = false;
+
+    private void Awake()
+    {
+        if (rootCanvas == null)
+        {
+            rootCanvas = GetComponentInParent<Canvas>();
+        }
+    }
 
     public void OnBeginDrag(PointerEventData eventData)
     {
@@ -31,6 +42,8 @@ public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDr
         {
             GridSelector.instance.StartBenchDrag(slotIndex);
         }
+
+        CreateDragGhost(eventData.position);
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -39,6 +52,8 @@ public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDr
         {
             return;
         }
+
+        UpdateGhostPosition(eventData.position);
 
         if (GridSelector.instance != null)
         {
@@ -54,6 +69,7 @@ public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDr
         }
 
         isDragging = false;
+        DestroyDragGhost();
 
         if (GridSelector.instance != null)
         {
@@ -66,8 +82,58 @@ public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDr
         }
     }
 
+    // creates a subtle sleek cursor badge without any massive solid box
+    private void CreateDragGhost(Vector2 screenPosition)
+    {
+        DestroyDragGhost();
+
+        if (rootCanvas == null)
+        {
+            rootCanvas = GetComponentInParent<Canvas>();
+        }
+
+        dragGhost = new GameObject("BenchDragGhost");
+        dragGhost.transform.SetParent(rootCanvas.transform, false);
+
+        ghostRect = dragGhost.AddComponent<RectTransform>();
+        ghostRect.sizeDelta = new Vector2(100f, 26f);
+        ghostRect.pivot = new Vector2(0.5f, 0.5f);
+
+        CanvasGroup cg = dragGhost.AddComponent<CanvasGroup>();
+        cg.alpha = 0.85f;
+        cg.blocksRaycasts = false;
+
+        UnityEngine.UI.Image img = dragGhost.AddComponent<UnityEngine.UI.Image>();
+        img.raycastTarget = false;
+
+        Color badgeColor = new Color(0.1f, 0.12f, 0.16f, 0.8f);
+        img.color = badgeColor;
+
+        UpdateGhostPosition(screenPosition);
+    }
+
+    private void UpdateGhostPosition(Vector2 screenPosition)
+    {
+        if (ghostRect != null)
+        {
+            // slight offset so it floats above the cursor and doesn't obscure the 3d tile highlight
+            ghostRect.position = screenPosition + new Vector2(0f, 32f);
+        }
+    }
+
+    private void DestroyDragGhost()
+    {
+        if (dragGhost != null)
+        {
+            Destroy(dragGhost);
+            dragGhost = null;
+            ghostRect = null;
+        }
+    }
+
     private void OnDisable()
     {
+        DestroyDragGhost();
         isDragging = false;
     }
 }
