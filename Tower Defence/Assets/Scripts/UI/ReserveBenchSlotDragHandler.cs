@@ -107,7 +107,36 @@ public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDr
         img.raycastTarget = false;
 
         Color badgeColor = new Color(0.1f, 0.12f, 0.16f, 0.8f);
+        Color textColor = Color.white;
+        if (ReserveBench.instance != null && ReserveBench.instance.IsSlotOccupied(slotIndex))
+        {
+            BenchUnit unit = ReserveBench.instance.slots[slotIndex];
+            if (SkillTree.instance != null)
+            {
+                textColor = SkillTree.instance.GetBranchColour(unit.branch);
+            }
+        }
         img.color = badgeColor;
+
+        GameObject textObj = new GameObject("GhostText");
+        textObj.transform.SetParent(dragGhost.transform, false);
+        RectTransform textRt = textObj.AddComponent<RectTransform>();
+        textRt.anchorMin = Vector2.zero;
+        textRt.anchorMax = Vector2.one;
+        textRt.sizeDelta = Vector2.zero;
+
+        UnityEngine.UI.Text txt = textObj.AddComponent<UnityEngine.UI.Text>();
+        txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        txt.fontSize = 11;
+        txt.fontStyle = FontStyle.Bold;
+        txt.alignment = TextAnchor.MiddleCenter;
+        txt.color = textColor;
+        txt.raycastTarget = false;
+
+        if (ReserveBench.instance != null && ReserveBench.instance.IsSlotOccupied(slotIndex))
+        {
+            txt.text = ReserveBench.instance.slots[slotIndex].GetTroopName();
+        }
 
         UpdateGhostPosition(screenPosition);
     }
