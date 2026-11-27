@@ -197,6 +197,30 @@ public class ReserveBench : MonoBehaviour
     }
 
     // check if player can afford to hire into slot
+    public bool HasFusibleUnits()
+    {
+        if (slots == null) return false;
+        System.Collections.Generic.Dictionary<Branch, int> counts = new System.Collections.Generic.Dictionary<Branch, int>();
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].occupied && slots[i].level == 3 && !slots[i].isSuper && slots[i].branch != Branch.None)
+            {
+                if (!counts.ContainsKey(slots[i].branch))
+                {
+                    counts[slots[i].branch] = 0;
+                }
+                counts[slots[i].branch]++;
+                if (counts[slots[i].branch] >= 3)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // find first matching trio of level 3 bench slots
+    
     public bool CanRecruitToSlot(int slotIndex)
     {
         if (slots == null || slotIndex < 0 || slotIndex >= slots.Length)
