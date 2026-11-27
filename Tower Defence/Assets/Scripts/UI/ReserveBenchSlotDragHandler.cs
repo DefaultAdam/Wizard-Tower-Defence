@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 // handles dragging a tower from an occupied bench slot to the battlefield map
-public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
     public int slotIndex;
     public ReserveBenchUI benchUI;
@@ -79,6 +79,35 @@ public class ReserveBenchSlotDragHandler : MonoBehaviour, IBeginDragHandler, IDr
         if (benchUI != null)
         {
             benchUI.Refresh();
+        }
+    }
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (isDragging)
+        {
+            return;
+        }
+
+        if (eventData.button == PointerEventData.InputButton.Right)
+        {
+            if (benchUI != null && benchUI.isSelectingFusion)
+            {
+                benchUI.CancelFusionSelection();
+            }
+            else if (GridSelector.instance != null)
+            {
+                GridSelector.instance.CancelPlacement();
+            }
+            return;
+        }
+
+        if (eventData.button == PointerEventData.InputButton.Left)
+        {
+            if (benchUI != null)
+            {
+                benchUI.OnSlotActionButtonClicked(slotIndex);
+            }
         }
     }
 
