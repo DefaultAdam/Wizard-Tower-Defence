@@ -56,7 +56,7 @@ public struct BenchUnit
         tower.ApplyColour();
     }
 
-    // copy base stats, leaving wave bonuses to be calculated when the unit fights
+    // copy base stats leaving wave bonuses to be calculated when the unit fights
     public static BenchUnit FromTower(Tower tower)
     {
         if (tower == null)
@@ -140,7 +140,7 @@ public class ReserveBench : MonoBehaviour
         return slots[slotIndex].occupied;
     }
 
-    // bench fusion uses unit identity only; benched units have no grid positions
+    // bench fusion uses unit identity only benched units have no grid positions
     public bool CanFuseSlots(int firstIndex, int secondIndex, int thirdIndex, out string reason)
     {
         reason = "";
@@ -180,7 +180,7 @@ public class ReserveBench : MonoBehaviour
         return true;
     }
 
-    // keep the first selected unit's saved stats, matching battlefield fusion
+    // keep the first selected unit's saved stats matching battlefield fusion
     public bool TryFuseSlots(int firstIndex, int secondIndex, int thirdIndex, out string reason)
     {
         if (!CanFuseSlots(firstIndex, secondIndex, thirdIndex, out reason))
@@ -196,7 +196,7 @@ public class ReserveBench : MonoBehaviour
         return true;
     }
 
-    // check if player can afford to hire into slot
+    // check if bench contains 3 matching level 3 units eligible for fusion
     public bool HasFusibleUnits()
     {
         if (slots == null) return false;
@@ -220,7 +220,31 @@ public class ReserveBench : MonoBehaviour
     }
 
     // find first matching trio of level 3 bench slots
-    
+    public bool GetFusibleSlotIndices(out System.Collections.Generic.List<int> matchingIndices)
+    {
+        matchingIndices = new System.Collections.Generic.List<int>();
+        if (slots == null) return false;
+        System.Collections.Generic.Dictionary<Branch, System.Collections.Generic.List<int>> branchSlots = new System.Collections.Generic.Dictionary<Branch, System.Collections.Generic.List<int>>();
+        for (int i = 0; i < slots.Length; i++)
+        {
+            if (slots[i].occupied && slots[i].level == 3 && !slots[i].isSuper && slots[i].branch != Branch.None)
+            {
+                if (!branchSlots.ContainsKey(slots[i].branch))
+                {
+                    branchSlots[slots[i].branch] = new System.Collections.Generic.List<int>();
+                }
+                branchSlots[slots[i].branch].Add(i);
+                if (branchSlots[slots[i].branch].Count >= 3)
+                {
+                    matchingIndices = branchSlots[slots[i].branch].GetRange(0, 3);
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // check if player can afford to hire into slot
     public bool CanRecruitToSlot(int slotIndex)
     {
         if (slots == null || slotIndex < 0 || slotIndex >= slots.Length)
