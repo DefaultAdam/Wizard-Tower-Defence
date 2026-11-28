@@ -22,6 +22,7 @@ public class GridSelector : MonoBehaviour
     public bool isPlacing = false;
     public bool isSelectingFusion = false; // true after pressing the inspector Fuse button
     public bool isPlacingFusion = false; // preview the fused tower before consuming the originals
+    public bool isBenchDragging = false;
     public int deployingSlotIndex = -1; // bench slot currently being placed
 
     private Tower hoveredTower; // troop currently under the mouse
@@ -95,13 +96,8 @@ public class GridSelector : MonoBehaviour
 
     private void Update()
     {
-        // block selection and placement until difficulty is confirmed
-        if (DifficultySelectionHUD.instance != null && !DifficultySelectionHUD.instance.isConfigured)
+        if (isBenchDragging)
         {
-            if (highlight != null)
-            {
-                highlight.enabled = false;
-            }
             return;
         }
 
@@ -404,6 +400,32 @@ public class GridSelector : MonoBehaviour
     }
 
     // start tower placement mode and display recruit inspector
+    // start drag from bench slot
+    public void StartBenchDrag(int slotIndex)
+    {
+        if (placedTowers >= maxTowers)
+        {
+            return;
+        }
+
+        if (ReserveBench.instance == null || !ReserveBench.instance.IsSlotOccupied(slotIndex))
+        {
+            return;
+        }
+
+        isBenchDragging = true;
+        deployingSlotIndex = slotIndex;
+        selectedTroopIndex = 0;
+        ClearSelection();
+
+        if (HUD.instance != null)
+        {
+            BenchUnit unit = ReserveBench.instance.slots[slotIndex];
+            HUD.instance.ShowUnitInspector(unit.GetTroopName(), SkillTree.GetLevelName(unit.level), "Drag and drop onto map to deploy.");
+        }
+    }
+
+
     public void StartPlacement()
     {
         StartRecruitPlacement();
@@ -534,6 +556,7 @@ public class GridSelector : MonoBehaviour
     public void CancelPlacement()
     {
         isPlacing = false;
+        isBenchDragging = false;
         deployingSlotIndex = -1;
         if (highlight != null)
         {
