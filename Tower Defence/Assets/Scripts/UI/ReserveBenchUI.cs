@@ -228,25 +228,88 @@ public class ReserveBenchUI : MonoBehaviour
                 canAfford = ReserveBench.instance.CanRecruitToSlot(i);
             }
 
-            if (slotTitleTexts[i] != null)
-            {
-                slotTitleTexts[i].text = isOccupied ? ReserveBench.instance.slots[i].GetTroopName() : "EMPTY BENCH SLOT";
-            }
+            Image cardImg = slotCardImages[i];
+            Text levelBadge = slotLevelBadges[i];
 
             if (isOccupied)
             {
+                BenchUnit unit = ReserveBench.instance.slots[i];
+                Color branchColour = Color.white;
+                if (SkillTree.instance != null)
+                {
+                    branchColour = SkillTree.instance.GetBranchColour(unit.branch);
+                }
+
+                if (slotTitleTexts[i] != null)
+                {
+                    slotTitleTexts[i].text = unit.GetTroopName();
+                    slotTitleTexts[i].color = branchColour;
+                }
+
+                if (levelBadge != null)
+                {
+                    levelBadge.gameObject.SetActive(true);
+                    string tierName = unit.isSuper ? "SUPER UNIT" : (unit.level == 0 ? "LEVEL 0 RECRUIT" : SkillTree.GetLevelName(unit.level).ToUpper());
+                    levelBadge.text = tierName;
+                    levelBadge.color = unit.isSuper ? Color.yellow : new Color(0.85f, 0.95f, 1f, 0.9f);
+                }
+
                 slotButtons[i].interactable = true;
                 if (slotButtonTexts[i] != null)
                 {
-                    slotButtonTexts[i].text = isSelectingFusion ? (fusionSlots.Contains(i) ? "DESELECT" : "SELECT") : "DEPLOY";
+                    if (isSelectingFusion)
+                    {
+                        slotButtonTexts[i].text = fusionSlots.Contains(i) ? "DESELECT" : "SELECT";
+                        slotButtonTexts[i].color = fusionSlots.Contains(i) ? Color.yellow : Color.white;
+                    }
+                    else
+                    {
+                        slotButtonTexts[i].text = "DEPLOY";
+                        slotButtonTexts[i].color = Color.white;
+                    }
+                }
+
+                if (cardImg != null)
+                {
+                    if (fusionSlots.Contains(i))
+                    {
+                        cardImg.color = new Color(0.8f, 0.65f, 0.1f, 1f);
+                    }
+                    else if (unit.isSuper)
+                    {
+                        cardImg.color = new Color(0.28f, 0.22f, 0.08f, 0.95f);
+                    }
+                    else
+                    {
+                        cardImg.color = new Color(0.14f, 0.2f, 0.3f, 0.95f);
+                    }
                 }
             }
             else
             {
+                if (slotTitleTexts[i] != null)
+                {
+                    slotTitleTexts[i].text = "EMPTY SLOT";
+                    slotTitleTexts[i].color = new Color(0.55f, 0.58f, 0.65f, 0.8f);
+                }
+
+                if (levelBadge != null)
+                {
+                    levelBadge.gameObject.SetActive(true);
+                    levelBadge.text = "Ready to Recruit";
+                    levelBadge.color = new Color(0.5f, 0.55f, 0.65f, 0.7f);
+                }
+
                 slotButtons[i].interactable = canAfford && !isSelectingFusion;
                 if (slotButtonTexts[i] != null)
                 {
-                    slotButtonTexts[i].text = "+ HIRE (20 SP)";
+                    slotButtonTexts[i].text = "+ RECRUIT (20)";
+                    slotButtonTexts[i].color = canAfford ? Color.green : new Color(0.6f, 0.6f, 0.6f, 0.6f);
+                }
+
+                if (cardImg != null)
+                {
+                    cardImg.color = new Color(0.08f, 0.1f, 0.15f, 0.75f);
                 }
             }
         }
