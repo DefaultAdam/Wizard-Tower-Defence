@@ -100,7 +100,6 @@ public class GridSelector : MonoBehaviour
         {
             return;
         }
-
         if (grid == null || sceneCamera == null)
         {
             return;
@@ -399,7 +398,6 @@ public class GridSelector : MonoBehaviour
         isSelectingFusion = true;
     }
 
-    // start tower placement mode and display recruit inspector
     // start drag from bench slot
     public void StartBenchDrag(int slotIndex)
     {
@@ -424,7 +422,6 @@ public class GridSelector : MonoBehaviour
             HUD.instance.ShowUnitInspector(unit.GetTroopName(), SkillTree.GetLevelName(unit.level), "Drag and drop onto map to deploy.");
         }
     }
-
 
     // update drag preview highlight given screen position
     public void UpdateBenchDrag(Vector3 screenPos)
@@ -471,7 +468,58 @@ public class GridSelector : MonoBehaviour
         highlight.enabled = true;
     }
 
+    // complete drag drop from bench onto grid cell
+    public bool CompleteBenchDrag(int slotIndex, Vector3 screenPos)
+    {
+        isBenchDragging = false;
+        if (grid == null || sceneCamera == null || slotIndex < 0 || ReserveBench.instance == null || !ReserveBench.instance.IsSlotOccupied(slotIndex))
+        {
+            CancelPlacement();
+            return false;
+        }
 
+        if (placedTowers >= maxTowers)
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        Ray ray = sceneCamera.ScreenPointToRay(screenPos);
+        Plane gridPlane = new Plane(Vector3.up, new Vector3(0f, grid.transform.position.y, 0f));
+        if (!gridPlane.Raycast(ray, out float distance))
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        Vector3 mouseWorldPosition = ray.GetPoint(distance);
+        Vector2Int cell = grid.convertWorldPosToCell(mouseWorldPosition);
+        if (!grid.IsInsideGrid(cell))
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        bool deployingSuper = ReserveBench.instance.slots[slotIndex].isSuper;
+        int footprint = deployingSuper ? 2 : 1;
+        if (!CanPlaceTowerFootprint(cell, footprint))
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        Vector3 center = grid.GetCellCenter(cell);
+        if (deployingSuper)
+        {
+            center += new Vector3(grid.cellSize * 0.5f, 0f, grid.cellSize * 0.5f);
+        }
+
+        deployingSlotIndex = slotIndex;
+        TryPlaceTower(cell, center);
+        return true;
+    }
+
+    // start tower placement mode and display recruit inspector
     public void StartPlacement()
     {
         StartRecruitPlacement();
