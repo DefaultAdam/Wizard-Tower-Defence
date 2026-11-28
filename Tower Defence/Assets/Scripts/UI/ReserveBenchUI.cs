@@ -70,7 +70,11 @@ public class ReserveBenchUI : MonoBehaviour
     {
         if (Input.GetKeyDown(toggleKey))
         {
-            Toggle();
+            // b hotkey recruits to first empty slot if affordable
+            if (ReserveBench.instance != null && ReserveBench.instance.CanRecruitToBench())
+            {
+                ReserveBench.instance.RecruitToBench();
+            }
         }
         else if (Input.GetKeyDown(KeyCode.Escape) && isSelectingFusion)
         {
@@ -118,7 +122,18 @@ public class ReserveBenchUI : MonoBehaviour
         {
             isSelectingFusion = true;
             fusionSlots.Clear();
-            fusionMessage = "Choose 3 matching Level 3 units.";
+
+            // auto select first matching trio of level 3 bench slots if available
+            List<int> matching;
+            if (ReserveBench.instance.GetFusibleSlotIndices(out matching) && matching.Count >= 3)
+            {
+                fusionSlots.AddRange(matching);
+                fusionMessage = "3 matching units selected! Click Fuse again to combine.";
+            }
+            else
+            {
+                fusionMessage = "Choose 3 matching Level 3 units.";
+            }
         }
         else if (fusionSlots.Count != 3)
         {
@@ -126,17 +141,30 @@ public class ReserveBenchUI : MonoBehaviour
         }
         else
         {
-            string reason;
-            if (ReserveBench.instance.TryFuseSlots(fusionSlots[0], fusionSlots[1], fusionSlots[2], out reason))
-            {
-                fusionSlots.Clear();
-                isSelectingFusion = false;
-                fusionMessage = "Fusion complete.";
-            }
-            else
-            {
-                fusionMessage = reason;
-            }
+            ConfirmFusion();
+        }
+
+        Refresh();
+    }
+
+    // confirm fusion of selected units
+    public void ConfirmFusion()
+    {
+        if (ReserveBench.instance == null || fusionSlots.Count != 3)
+        {
+            return;
+        }
+
+        string reason;
+        if (ReserveBench.instance.TryFuseSlots(fusionSlots[0], fusionSlots[1], fusionSlots[2], out reason))
+        {
+            fusionSlots.Clear();
+            isSelectingFusion = false;
+            fusionMessage = "Fusion complete.";
+        }
+        else
+        {
+            fusionMessage = reason;
         }
 
         Refresh();
