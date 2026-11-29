@@ -8,6 +8,9 @@ public class HUD : MonoBehaviour
 
     public Text spText; // text display for current skill points
     public Text treeTokenText; // text display for current tree tokens
+    private Text treeTokenRewardText; // temporary wave reward message
+    public float treeTokenRewardDuration = 1.5f;
+    private float treeTokenRewardTimer = 0f;
     public Text milestoneText; // text display for current milestone tier
     public Text waveText; // text display for current wave
     public Text timerText; // text display for wave countdown timer
@@ -150,6 +153,19 @@ public class HUD : MonoBehaviour
             treeTokenText.raycastTarget = false;
         }
 
+        if (treeTokenText != null)
+        {
+            treeTokenRewardText = Instantiate(treeTokenText, treeTokenText.transform.parent);
+            treeTokenRewardText.name = "Tree Token Reward Text";
+            treeTokenRewardText.transform.SetSiblingIndex(treeTokenText.transform.GetSiblingIndex() + 1);
+            treeTokenRewardText.rectTransform.anchoredPosition = treeTokenRewardText.rectTransform.anchoredPosition + new Vector2(0f, -26f);
+            treeTokenRewardText.rectTransform.sizeDelta = new Vector2(360f, 25f);
+            treeTokenRewardText.fontSize = 16;
+            treeTokenRewardText.color = new Color(0.2f, 0.9f, 0.3f);
+            treeTokenRewardText.raycastTarget = false;
+            treeTokenRewardText.text = "";
+        }
+
         UpdateTreeTokenText();
         EnsurePassiveBonusText();
 
@@ -171,6 +187,15 @@ public class HUD : MonoBehaviour
     void Update()
     {
         UpdateTreeTokenText();
+
+        if (treeTokenRewardTimer > 0f)
+        {
+            treeTokenRewardTimer = treeTokenRewardTimer - Time.deltaTime;
+            if (treeTokenRewardTimer <= 0f && treeTokenRewardText != null)
+            {
+                treeTokenRewardText.text = "";
+            }
+        }
 
         if (deductionTimer > 0f)
         {
@@ -197,6 +222,16 @@ public class HUD : MonoBehaviour
         }
 
         UpdateBenchButtonState();
+    }
+
+    // show the tree token earned for completing a wave
+    public void ShowTreeTokenReward()
+    {
+        if (treeTokenRewardText != null)
+        {
+            treeTokenRewardText.text = "+1 Tree Token";
+            treeTokenRewardTimer = treeTokenRewardDuration;
+        }
     }
 
     // update tree token balance display

@@ -106,6 +106,7 @@ public class EnemySpawner : MonoBehaviour
                     if (fortressSurvived && !(gameOver))
                     {
                         SkillTree.instance.AwardTreeToken();
+                        HUD.instance.ShowTreeTokenReward();
                     }
                 }
             }
