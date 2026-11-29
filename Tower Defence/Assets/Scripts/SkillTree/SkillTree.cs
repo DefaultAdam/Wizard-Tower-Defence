@@ -4,6 +4,7 @@ using UnityEngine;
 public class SkillTree : MonoBehaviour
 {
     public static SkillTree instance; // static reference to skill tree
+    public int TreeTokens = 0; // current tree token balance
 
     public static readonly Branch[] branches = { Branch.Physical, Branch.Mechanic, Branch.Magic, Branch.Imaginary }; // all specialisation branches
 
@@ -29,6 +30,23 @@ public class SkillTree : MonoBehaviour
     void Awake()
     {
         instance = this;
+        TreeTokens = 0;
+    }
+
+    public void AwardTreeToken()
+    {
+        TreeTokens++;
+    }
+
+    public bool TrySpendTreeTokens(int amount)
+    {
+        if (amount <= 0 || TreeTokens < amount)
+        {
+            return false;
+        }
+
+        TreeTokens = TreeTokens - amount;
+        return true;
     }
 
     // get current sp from hud
