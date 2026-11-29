@@ -151,13 +151,21 @@ public class SkillTree : MonoBehaviour
             return false;
         }
 
-        if (TreeTokens < GetPathTokenCost(level))
+        int tokenCost = GetPathTokenCost(level);
+        string tokenName = "tree tokens";
+
+        if (tokenCost == 1)
         {
-            reason = "Not enough tree tokens";
+            tokenName = "tree token";
+        }
+
+        if (TreeTokens < tokenCost)
+        {
+            reason = "Needs " + tokenCost + " " + tokenName;
             return false;
         }
 
-        reason = "Unlock: " + GetPathTokenCost(level) + " tree token(s)";
+        reason = "Unlock: " + tokenCost + " " + tokenName;
         return true;
     }
 
