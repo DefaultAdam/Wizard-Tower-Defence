@@ -169,13 +169,13 @@ public class SkillTree : MonoBehaviour
             return false;
         }
 
-        if (GetCurrentSP() < GetPathCost(level))
+        if (TreeTokens < GetPathTokenCost(level))
         {
-            reason = "Not enough SP";
+            reason = "Not enough tree tokens";
             return false;
         }
 
-        reason = "Unlock: " + GetPathCost(level) + " SP";
+        reason = "Unlock: " + GetPathTokenCost(level) + " tree token(s)";
         return true;
     }
 
