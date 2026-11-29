@@ -10,9 +10,11 @@ public class SkillTree : MonoBehaviour
 
     public int apprenticeUnlockSP = 250; // sp milestone needed to unlock level 1 apprentices
     public int apprenticePathCost = 25; // sp cost to unlock an apprentice path in the skill tree
+    public int apprenticePathTokenCost = 1; // tree tokens needed to unlock an apprentice path
     public int apprenticeUpgradeCost = 100; // fee to upgrade recruit to level 1 apprentice
     public int veteranUnlockSP = 350; // sp milestone needed to unlock level 2 veterans
     public int veteranPathCost = 50; // sp cost to unlock a veteran path in the skill tree
+    public int veteranPathTokenCost = 2; // tree tokens needed to unlock a veteran path
     public int veteranUpgradeCost = 150; // fee to upgrade apprentice to level 2 veteran
 
     private bool[] apprenticeUnlocked = new bool[5]; // unlocked apprentice paths indexed by branch
@@ -76,6 +78,21 @@ public class SkillTree : MonoBehaviour
         if (level == 3)
         {
             return masterUnlockSP;
+        }
+
+        return 0;
+    }
+
+    public int GetPathTokenCost(int level)
+    {
+        if (level == 1)
+        {
+            return apprenticePathTokenCost;
+        }
+
+        if (level == 2)
+        {
+            return veteranPathTokenCost;
         }
 
         return 0;
