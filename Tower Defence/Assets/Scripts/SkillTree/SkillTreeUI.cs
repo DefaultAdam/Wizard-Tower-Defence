@@ -7,7 +7,7 @@ public class SkillTreeUI : MonoBehaviour
     public static SkillTreeUI instance; // static reference to skill tree ui
 
     public GameObject window; // full screen skill tree window root
-    public Text spText; // window sp pool display
+    public Text spText; // window SP and tree token balances
     public Button openButton; // button to open skill tree window
     public Button closeButton; // button to close skill tree window
     public KeyCode toggleKey = KeyCode.Tab; // keyboard shortcut to toggle skill tree window
@@ -172,7 +172,7 @@ public class SkillTreeUI : MonoBehaviour
 
         if (spText != null)
         {
-            spText.text = "SP: " + skillTree.GetCurrentSP();
+            spText.text = "SP: " + skillTree.GetCurrentSP() + "   Tree tokens: " + skillTree.TreeTokens;
         }
 
         UpdateNodeButton(physicalApprenticeButton, physicalApprenticeText, Branch.Physical, 1);
