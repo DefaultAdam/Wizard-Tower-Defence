@@ -7,6 +7,7 @@ public class HUD : MonoBehaviour
     public static HUD instance; // static reference to hud
 
     public Text spText; // text display for current skill points
+    public Text treeTokenText; // text display for current tree tokens
     public Text milestoneText; // text display for current milestone tier
     public Text waveText; // text display for current wave
     public Text timerText; // text display for wave countdown timer
@@ -138,6 +139,18 @@ public class HUD : MonoBehaviour
             veteranButton.onClick.AddListener(OnVeteranButtonClicked);
         }
 
+        if (treeTokenText == null && spText != null)
+        {
+            treeTokenText = Instantiate(spText, spText.transform.parent);
+            treeTokenText.name = "Tree Token Text";
+            treeTokenText.transform.SetSiblingIndex(spText.transform.GetSiblingIndex() + 1);
+            treeTokenText.rectTransform.anchoredPosition = treeTokenText.rectTransform.anchoredPosition + new Vector2(330f, 0f);
+            treeTokenText.rectTransform.sizeDelta = new Vector2(360f, 45f);
+            treeTokenText.fontSize = 24;
+            treeTokenText.raycastTarget = false;
+        }
+
+        UpdateTreeTokenText();
         EnsurePassiveBonusText();
 
         if (passiveBonusText != null)
@@ -154,9 +167,11 @@ public class HUD : MonoBehaviour
         UpdateBenchButtonState();
     }
 
-    // count down deduction timer and clear text
+    // refresh token balance and clear timed messages
     void Update()
     {
+        UpdateTreeTokenText();
+
         if (deductionTimer > 0f)
         {
             deductionTimer -= Time.deltaTime;
@@ -182,6 +197,15 @@ public class HUD : MonoBehaviour
         }
 
         UpdateBenchButtonState();
+    }
+
+    // update tree token balance display
+    void UpdateTreeTokenText()
+    {
+        if (treeTokenText != null && SkillTree.instance != null)
+        {
+            treeTokenText.text = "Tree tokens: " + SkillTree.instance.TreeTokens;
+        }
     }
 
     // update sp text display
