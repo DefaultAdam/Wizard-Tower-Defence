@@ -9,11 +9,9 @@ public class SkillTree : MonoBehaviour
     public static readonly Branch[] branches = { Branch.Physical, Branch.Mechanic, Branch.Magic, Branch.Imaginary }; // all specialisation branches
 
     public int apprenticeUnlockSP = 250; // sp milestone needed to unlock level 1 apprentices
-    public int apprenticePathCost = 25; // sp cost to unlock an apprentice path in the skill tree
     public int apprenticePathTokenCost = 1; // tree tokens needed to unlock an apprentice path
     public int apprenticeUpgradeCost = 100; // fee to upgrade recruit to level 1 apprentice
     public int veteranUnlockSP = 350; // sp milestone needed to unlock level 2 veterans
-    public int veteranPathCost = 50; // sp cost to unlock a veteran path in the skill tree
     public int veteranPathTokenCost = 2; // tree tokens needed to unlock a veteran path
     public int veteranUpgradeCost = 150; // fee to upgrade apprentice to level 2 veteran
 
@@ -98,22 +96,6 @@ public class SkillTree : MonoBehaviour
         return 0;
     }
 
-    // get sp cost to unlock a level path in the skill tree
-    public int GetPathCost(int level)
-    {
-        if (level == 1)
-        {
-            return apprenticePathCost;
-        }
-
-        if (level == 2)
-        {
-            return veteranPathCost;
-        }
-
-        return 0;
-    }
-
     // check if a branch path has been unlocked in the skill tree for a level
     public bool IsPathUnlocked(Branch branch, int level)
     {
@@ -179,7 +161,7 @@ public class SkillTree : MonoBehaviour
         return true;
     }
 
-    // spend sp to unlock a skill tree path
+    // spend tree tokens to unlock a skill tree path
     public bool TryUnlockPath(Branch branch, int level)
     {
         string reason;
@@ -189,12 +171,11 @@ public class SkillTree : MonoBehaviour
             return false;
         }
 
-        int cost = GetPathCost(level);
+        int cost = GetPathTokenCost(level);
 
-        if (HUD.instance != null)
+        if (!TrySpendTreeTokens(cost))
         {
-            HUD.instance.DeductSP(cost);
-            HUD.instance.ShowDeduction(cost);
+            return false;
         }
 
         if (level == 1)
