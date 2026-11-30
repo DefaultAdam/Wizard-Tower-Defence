@@ -104,11 +104,11 @@ flowchart TD
 
 1. **Recruit Placement Cost (Bench or Field):**
    * Placing any Level 0 Recruit costs **20 SP** (deducted from the fortress pool).
-   * Starting with 100 SP, hiring your first recruit leaves **80 SP** of fortress health.
+   * Starting SP depends on the selected difficulty (**150 SP** Easy, **100 SP** Medium default, **60 SP** Hard); hiring your first recruit on Medium leaves **80 SP** of fortress health.
    * Placing a Level 2 Veteran directly costs **150 SP** (unlocked at 350 SP milestone).
    * **Placement Buffer Rule:** You cannot place a unit if remaining SP is less than or equal to the placement cost.
 2. **Enemy Kill Rewards vs. Bench Generation:**
-   * Keeping your recruit on the bench won't let you use them but they will generate $1.5\times$ the SP. How each enemy impacts SP pool/health: 
+   * Keeping your recruit on the bench (5-slot sliding drawer, `B` hotkey) won't let you use them on the field, but each benched unit generates $\text{Round}(\text{baseKillReward} \times 1.5)$ passive SP on every enemy kill during active waves. How each enemy impacts SP pool/health:
 
 | Enemy Archetype | Attack Penalty (Loss) | Kill SP Reward (Field) | Bench Generation ($1.5\times$ Kill Value) |
 | :--- | :---: | :---: | :---: |
@@ -163,15 +163,15 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 
 ### A. The 4 Level 1 Specialisations (Unlocked at 250 SP Milestone, 25 SP Path Fee)
 
-| Magic Type | Combat Role | Level 1 Spell Behaviour | Best Strategic Use |
+| Magic Type | Combat Role | Implemented Spell Behaviour | Best Strategic Use |
 | :--- | :--- | :--- | :--- |
-| **Physical** | Damage Dealer | Shoots fast **Energy Bolts** that deal damage to targets. | Eliminating enemy health bars quickly. |
-| **Mechanic** | Crowd Pusher | Uses physics force to lift enemies and throw them backward along their path. | Pushing enemies away from the fortress and dealing a small amount of damage. |
-| **Magic** | Crowd Stunner | Traps enemies in floating bubbles, lifting them into the air so they can't move or attack. | Freezing fast or dangerous enemies in place. |
-| **Imaginary** | Barrier Builder | Spawns physical walls directly on the path. Which enemies need to break to progress. | Blocking enemies and absorbing incoming attacks. |
+| **Physical** | Damage Dealer | Fires **Energy Bolts** on an independent timer (`0.8s` Apprentice, `0.5s` Veteran/Master) dealing `50%` tower damage at `1.75x` speed and `1.8x` projectile size. | Eliminating enemy health bars quickly. |
+| **Mechanic** | Crowd Pusher | Throws hit enemies backward along their path in a parabolic arc (`2` cells Apprentice, `3` cells Veteran/Master) with a `3s` throw cooldown. | Pushing enemies away from the fortress and dealing damage. |
+| **Magic** | Crowd Stunner | Traps hit enemies in floating purple bubbles (`1.5s` Apprentice, `2.5s` Veteran/Master), lifting them into the air with `2s` post-pop bubble immunity. | Freezing fast or dangerous enemies in place. |
+| **Imaginary** | Barrier Builder | Spawns physical walls `2` cells ahead of the target (1 active wall/troop; `100 HP` / `6s` CD / `8s` life at Lvl 1; `200 HP` / `4s` CD / `10s` life at Lvl 2+). | Blocking enemies (`25 DPS` to break) and absorbing attacks. |
 
 ### B. Apprentice Deployment Rules
-* **Bench:** Recruits wait on the bench. While unplaced, they generate an increased amount of SP.
+* **Bench:** Recruits wait in the 5-slot Reserve Bench (`B` hotkey). Units can be hired directly to the bench (20 SP), deployed to the field, or recalled from the field (preserving level, branch, Super status, and combat stats, and clearing active Imaginary walls). While benched, they generate $1.5\times$ passive SP per kill during active waves.
 * **Direct Placement:** You can place Level 0 recruits directly onto the battlefield for a 20 SP fee. They fight by throwing stones. Level 2 Veterans can also be placed directly for 150 SP once unlocked.
 * **Field Upgrades:** You can upgrade apprentices directly on the battlefield by paying their small upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after unlocking the branch path in the skill tree (25 SP for Lvl 1, 50 SP for Lvl 2).
 * **Apprentice Limits:** There is a dynamic maximum limit of apprentices you can place on the battlefield that scales with waves (`Wave + 4`, up to 25).
@@ -184,7 +184,7 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 
 * **Rule:** Combine **3x Level 3 apprentices** of the **exact same specialisation branch**.
 * **Level Requirement:** Must be Level 3 (unlocked at 400 SP milestone, upgraded with 200 SP fee). Levels 0, 1, and 2 can't fuse.
-* **Where to Fuse:** Either on the bench or the battlefield.
+* **Where to Fuse:** Either on the **Reserve Bench** (Bench Fuse button + 3 occupied Level 3 slots) or the **Battlefield** (Troop Inspector Fuse button + selecting 2 more Level 3 units). Super Apprentices cannot fuse again and can be benched/redeployed.
 * **The Fusion Math ($3 \times 2\times = 6\times$):**
   * 3 individual Level 3 units produce $3.0\times$ power.
   * When fused, the Super Apprentice merges all 3 units together ($3\times$) and applies a $2\times$ Super bonus multiplier:
@@ -192,12 +192,12 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 
 ### Super Apprentice Spells Table
 
-| Magic Branch | Super Title | Empowered Super Spell | Field Power ($6\times$ Level 3 Output) |
+| Magic Branch | Super Title | Empowered Super Spell | Implemented Field Power ($6\times$ Level 3 Output) |
 | :--- | :--- | :--- | :--- |
-| **Physical** | Super Physical | **Piercing Rail-Blast** | Fires a beam dealing **$6\times$ Level 3 damage** through lines of enemies, exploding on final impact. |
-| **Mechanic** | Super Mechanic | **Gravitational Slam** | Hurls enemy clusters backward with **$6\times$ Level 3 throw force & distance**, impacting wave progress. |
-| **Magic** | Super Magic | **Stasis Storm** | Suspends entire enemy waves in midair with **$6\times$ Level 3 bubble radius and duration**, freezing them completely. |
-| **Imaginary** | Super Imaginary | **Fortified Wall** | Manifests a massive fortress wall with **$6\times$ Level 3 durability (x HP)** that blocks paths and requires heavy damage to break. |
+| **Physical** | Super Physical | **Piercing Rail-Blast** | Fires a beam dealing **$6\times$ tower damage**, piercing 2 enemies and exploding on the 3rd hit for `50%` beam damage ($3\times$ tower damage) in `aoeRadius`. |
+| **Mechanic** | Super Mechanic | **Gravitational Slam** | AoE slam within `attackRange` dealing tower damage and throwing all hit enemies back **`18` tiles** ($6\times$ veteran `3`-tile throw) with `1.5x` throw duration. |
+| **Magic** | Super Magic | **Stasis Storm** | **`6`-tile radius** storm dealing tower damage and bubbling all hit enemies for **`15s`** ($6\times$ veteran `2.5s` freeze). |
+| **Imaginary** | Super Imaginary | **Fortified Wall** | Manifests a fortified wall with **`1200 HP`** ($6\times$ veteran `200 HP`), `4s` cooldown, `10s` lifetime, and 1 active wall limit. |
 
 ---
 
@@ -234,11 +234,11 @@ When an enemy reaches the fortress, it does attack damage directly against the S
 
 ## 7. Pathing Mechanics
 
-* **Grid Paths & Enemy Movement:** Enemies spawn at the edge of the map and walk along grid paths towards the fortress in the centre.
+* **Grid Paths & Enemy Movement:** Enemies spawn at the edge of the map and walk along 3 scaled grid paths (`BuildSmallPaths`, `BuildMediumPaths`, `BuildLargePaths`) towards the fortress in the centre, framed by the Dungeon environment (`DungeonTiles` with perimeter walls, towers, and props).
 * **Attack Obstacle Logic:**
-  * **Imaginary Walls:** Physical roadblocks. Enemies stop in front and attack the wall until it breaks before continuing towards the fortress.
-  * **Magic Bubbles:** Lifts enemies into midair, preventing movement or attacks until the bubble pops.
-  * **Mechanic Throws:** Brings enemies backward down the path, forcing them to re-walk.
+  * **Imaginary Walls:** Physical roadblocks. Enemies stop `0.6` cells in front and deal `25 DPS` until the wall breaks (shrinking with damage) or expires before continuing towards the fortress.
+  * **Magic Bubbles:** Lifts enemies into midair, preventing movement or attacks until the bubble pops (`2s` post-pop immunity).
+  * **Mechanic Throws:** Brings enemies backward down the path in a parabolic arc (`3s` throw cooldown), forcing them to re-walk.
   * **Apprentices:** Apprentices can't die. They remain on the field to attack enemies continually.
 
 ---
@@ -278,3 +278,18 @@ Enemy health increases from **Round 3**, and then steadily gains difficulty:
   * Waves 5–9: +3 extra enemies per wave.
   * Waves 10–14: +4 extra enemies per wave.
   * Waves 15+: +5 extra enemies per wave.
+
+---
+
+## 9. Difficulty & Map Size Selection HUD
+
+* **Pre-Battle Pause:** The game starts paused (`Time.timeScale = 0f`, wave spawning paused) until the player confirms their settings in `DifficultySelectionHUD`. The Skill Tree is also automatically initialized at startup if missing from the scene.
+* **Difficulty Modifiers:**
+  * **Easy:** `150` Starting SP, `80` Base Enemy Health, `4s` between waves.
+  * **Medium:** `100` Starting SP, `100` Base Enemy Health, `3s` between waves.
+  * **Hard:** `60` Starting SP, `130` Base Enemy Health, `2s` between waves.
+* **Map Size Presets:** Each difficulty offers 3 map size presets that dynamically resize `Grid`, clip `DungeonTiles` ground/path tiles (preserving perimeter walls, towers, and props), and frame `Camera.main`:
+  * **Easy:** Compact (`40x24`), Standard (`50x30`), Spacious (`60x36`).
+  * **Medium:** Small (`45x26`), Default (`50x30`), Expansive (`55x34`).
+  * **Hard:** Cramped (`38x22`), Grand (`50x30`), Colossal (`65x40`).
+* **Planned (Not Yet Implemented):** `Disrupt` enemy archetype and the `1:1 Weakness Matrix` ($2\times$ multipliers) remain planned for future updates.
