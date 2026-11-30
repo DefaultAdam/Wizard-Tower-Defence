@@ -45,8 +45,9 @@ A 3D grid-based tower defence game developed in Unity and deployed to WebGL. Def
      * **Level 3 Master:** Requires the 400 SP milestone and costs 200 SP to upgrade.
 
 4. **Unlock Specialisations in the Skill Tree:**
+   * Players start with 0 tree tokens and earn 1 for every wave completed
    * Press **Tab** or click the Skill Tree button to open the skill tree window.
-   * Spend SP to unlock paths across four magic branches.
+   * Spend tree tokens to unlock paths across four magic branches.
 
 5. **Enemy Types:**
    * **Grunt:** Standard enemies that moves along the paths in groups from wave 1.
