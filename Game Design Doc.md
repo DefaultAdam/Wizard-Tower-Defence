@@ -19,7 +19,7 @@
 Features are in categories:
 * **`[REQUIRED]`**: Essential core features for the **Playable Prototype (CW1)**.
 * **`[ADDITIONAL]`**: Advanced systems and mechanics for the **Final Game (CW2)**.
-* **`[UNAPPROVED]`**: Design modifications from standard tower defence mechanics awaiting approval.
+* **`[APPROVED]`**: Design modifications from standard tower defence mechanics that have been approved.
 
 ---
 
@@ -32,23 +32,27 @@ Features are in categories:
   * **HUD Floating Deduction Text**: Animated visual feedback (-20 SP) that pops up on the HUD when a recruit is placed.
   * **Live Recruit Counter**: An on-screen HUD counter tracking active placed apprentices against the maximum placement limit.
   * **Troop Inspector Panel**: An on-screen panel displaying selected troop name, tier, and combat stats.
-* **1.4 Apprentice Non-Death Rule `[UNAPPROVED]`**: Once placed on the battlefield, apprentices don't die. But can be locked if they aren't in the right milestone. They remain on the field to attack enemies continually.
-* **1.5 Reserve Bench Placement `[ADDITIONAL]`**: Recruits wait on the bench. While unplaced, they generate an increased amount of SP ($1.5\times$ kill value).
-* **1.6 Field Apprentice Upgrades `[REQUIRED]`**: You can upgrade apprentices directly on the battlefield by paying their upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after reaching the SP milestone for the tier and unlocking the branch path in the skill tree (1 Tree Token for Lvl 1, 2 Tree Tokens for Lvl 2).
+* **1.4 Apprentice Non-Death Rule `[APPROVED]`**: Once placed on the battlefield, apprentices don't die. But can be locked if they aren't in the right milestone. They remain on the field to attack enemies continually.
+* **1.5 Reserve Bench Placement `[ADDITIONAL]`**: A 5-slot sliding drawer (`B` hotkey or HUD button) where recruits can be hired directly (20 SP), deployed to the battlefield, or recalled/benched from the field (preserving level, branch, Super status, and combat stats, and clearing active Imaginary walls). While benched, each unit generates $1.5\times$ kill value in passive SP on every enemy kill during active waves.
+* **1.6 Field Apprentice Upgrades `[REQUIRED]`**: You can upgrade apprentices directly on the battlefield by paying their upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after unlocking the branch path in the skill tree (25 SP for Lvl 1, 50 SP for Lvl 2).
 
 ### 2. Pathing & Navigation System
 * **2.1 Grid Paths & Edge Spawning `[REQUIRED]`**: Enemies spawn at the edge of the map and walk along grid paths toward the fortress in the centre.
-  * **3 Distinct Lanes**: The three structured spawn lanes (North, South, and East paths).
+  * **3 Distinct Lanes & Scaled Layouts**: Three structured spawn lanes (Left, Top, and Right paths) with dedicated Small, Medium, and Large path layouts that scale with the selected map size, framed by a Dungeon environment (`DungeonTiles` with perimeter walls, towers, and props).
 * **2.2 Fortress Breach & Attack Damage `[REQUIRED]`**: When an enemy reaches the fortress, it does attack damage directly against the SP pool and dies immediately.
-* **2.3 Obstacle & Roadblock Interactions `[ADDITIONAL]`**: Imaginary walls are physical roadblocks where enemies stop infront and attack the wall until it breaks before continuing toward the fortress.
+* **2.3 Obstacle & Roadblock Interactions `[ADDITIONAL]`**: Imaginary walls are physical roadblocks placed on path cells (1 active wall per troop). Enemies stop `0.6` cells in front and deal `25 DPS` until the wall breaks (shrinking as it takes damage) or expires before continuing toward the fortress.
 
 ### 3. Combat, Spells & 4 Magic Specialiations
 * **3.1 Level 0 Recruit Combat `[REQUIRED]`**: Level 0 Basic Recruit throws stones to defend the path and eliminate enemy health bars.
-* **3.2 Physical Magic Specialisation `[ADDITIONAL]`**: Damage Dealer that shoots fast Energy Bolts that deal damage to targets, eliminating enemy health bars quickly.
-* **3.3 Mechanic Magic Specialisation `[ADDITIONAL]`**: Crowd Pusher that uses physics force to lift enemies and throw them backward along their path, pushing enemies away from the fortress and dealing a small amount of damage.
-* **3.4 Magic Specialisation `[ADDITIONAL]`**: Crowd Stunner that traps enemies in floating bubbles, lifting them into the air so they can't move or attack, freezing fast or dangerous enemies in place.
-* **3.5 Imaginary Magic Specialisation `[ADDITIONAL]`**: Barrier Builder that spawns physical walls directly on the path which enemies need to break to progress, blocking enemies and absorbing incoming attacks.
-* **3.6 3-to-1 Super Apprentice Fusion `[ADDITIONAL]`**: Combine 3x Level 3 apprentices of the exact same specialisation branch either on the bench or the battlefield to merge all 3 units together ($3\times$) and apply a $2\times$ Super bonus multiplier ($6\times$ power output).
+* **3.2 Physical Magic Specialisation `[ADDITIONAL]`**: Damage Dealer that fires Energy Bolts on an independent timer (`0.8s` Apprentice, `0.5s` Veteran/Master) dealing `50%` tower damage at `1.75x` speed and `1.8x` projectile size, eliminating enemy health bars quickly.
+* **3.3 Mechanic Magic Specialisation `[ADDITIONAL]`**: Crowd Pusher that uses physics force to lift enemies and throw them backward along their path in a parabolic arc (`2` cells Apprentice, `3` cells Veteran/Master) with a `3s` throw cooldown.
+* **3.4 Magic Specialisation `[ADDITIONAL]`**: Crowd Stunner that traps enemies in floating purple bubbles (`1.5s` Apprentice, `2.5s` Veteran/Master), lifting them into the air so they can't move or attack, with a `2s` post-pop bubble immunity.
+* **3.5 Imaginary Magic Specialisation `[ADDITIONAL]`**: Barrier Builder that spawns physical walls `2` cells ahead of the target (`100 HP` / `6s` cooldown / `8s` lifetime at Level 1; `200 HP` / `4s` cooldown / `10s` lifetime at Level 2+), blocking enemies and absorbing incoming attacks.
+* **3.6 3-to-1 Super Apprentice Fusion `[ADDITIONAL]`**: Combine 3x Level 3 apprentices of the exact same specialisation branch either on the **Reserve Bench** or the **Battlefield** to merge all 3 units into a Super Apprentice ($6\times$ power output). Super Apprentices cannot fuse again and can be benched/redeployed.
+  * **Super Physical (Piercing Rail-Blast):** Fires a beam dealing $6\times$ tower damage, piercing 2 enemies and exploding on the 3rd hit for `50%` beam damage ($3\times$ tower damage) in `aoeRadius`.
+  * **Super Mechanic (Gravitational Slam):** AoE slam within `attackRange` dealing tower damage and throwing all hit enemies back `18` tiles ($6\times$ veteran `3`-tile throw) with `1.5x` throw duration.
+  * **Super Magic (Stasis Storm):** `6`-tile radius storm dealing tower damage and bubbling all hit enemies for `15s` ($6\times$ veteran `2.5s` freeze).
+  * **Super Imaginary (Fortified Wall):** Builds a fortified wall with `1200 HP` ($6\times$ veteran `200 HP`), `4s` cooldown, `10s` lifetime, and 1 active wall limit.
 * **3.7 1:1 Counter Weakness Matrix `[ADDITIONAL]`**: 1:1 Weakness Matrix ($2\times$ Multipliers) where Grunt takes $2\times$ damage from Physical, Juggernaut takes $2\times$ throw distance from Mechanic, Sprint takes $2\times$ bubble duration from Magic, and Disrupt takes $2\times$ wall collision damage from Imaginary.
 * **3.8 Area of Effect Splash Combat `[REQUIRED]`**: Level 2 Veterans throw boulders dealing area of effect splash damage (2.0 to 2.5 radius, 50% splash damage).
 
@@ -58,11 +62,11 @@ Features are in categories:
 * **4.3 Disrupt Archetype `[ADDITIONAL]`**: Anti-magic specialist that counters magic energy, dealing 12 SP attack damage to the fortress.
 * **4.4 Juggernaut Archetype `[REQUIRED]`**: Heavily armoured tank with massive health, dealing 25 SP attack damage to the fortress (starts from wave 5).
 
-### 5. SP Economy, Tree Tokens & Fortress Health Pool
-* **5.1 Dual-Function Energy Pool `[UNAPPROVED]`**: Skill Points (SP) are the currency pool, and health of the fortress.
-* **5.2 Base SP & Kill SP `[REQUIRED]`**: Starting base health is 100 SP, enemy kills on award SP (+SP per kill).
+### 5. SP Economy & Fortress Health Pool
+* **5.1 Dual-Function Energy Pool `[APPROVED]`**: Skill Points (SP) are the currency pool, and health of the fortress.
+* **5.2 Base SP & Kill SP `[REQUIRED]`**: Starting base health depends on difficulty (150 SP Easy, 100 SP Medium, 60 SP Hard); enemy kills award SP (+SP per kill).
 * **5.3 Fortress Attack Deductions `[REQUIRED]`**: When enemies attack the fortress, they deduct SP directly from the pool (Sprint $-5$, Grunt $-8$, Disrupt $-12$, Juggernaut $-25$).
-* **5.4 Benched Apprentice Passive Generation `[ADDITIONAL]`**: Recruits benched generate $1.5\times$ the total SP rewarded in that wave. This is to increase acceleratation for reaching milestones and fund upgrades whilst not defending the path.
+* **5.4 Benched Apprentice Passive Generation `[ADDITIONAL]`**: Each benched unit awards $\text{Round}(\text{baseKillReward} \times 1.5)$ passive SP on every enemy kill during an active wave, accelerating milestone progression and funding upgrades.
 * **5.5 Milestone Unlocks & Thresholds `[ADDITIONAL]`**: The fortress SP pool is a progress meter which unlocks milestones at 100 SP (Level 0 Recruit), 250 SP (Level 1 Apprentice), 350 SP (Level 2 Veteran), 400 SP (Level 3 Master), and 500 SP (Ultimate Skill).
 * **5.6 Milestone Re-Locking & Regression `[ADDITIONAL]`**: If an attack puts your SP pool below an active milestone, that tier in the skill tree locks again until you regain enough SP to reach the milestone threshold.
 * **5.7 Tree Token Currency `[ADDITIONAL]`**:
@@ -72,10 +76,11 @@ Features are in categories:
   * **HUD Feedback:** Both the battlefield HUD and skill-tree window show the number of tree tokens that the player has. The paths on the skill tree state how many tree tokens are required to purchase them.
 
 ### 6. Game Objectives & Views
-* **6.1 Dual-View Gameplay `[ADDITIONAL]`**: The player does not control a character. The gameplay alternates between Battlefield View (watch incoming enemy waves, place apprentices, build barriers, combine units, protect fortress) and Skill Tree View (spend Tree Tokens to unlock specialisation paths once their SP milestones are reached).
+* **6.1 Dual-View Gameplay `[ADDITIONAL]`**: The player does not control a character. The gameplay alternates between Battlefield View (watch incoming enemy waves, place apprentices, build barriers, combine units, protect fortress) and Skill Tree View (spend SP to unlock new apprentices; automatically initialized at startup if missing from the scene).
 * **6.2 Win Condition `[ADDITIONAL]`**: Purchase the Ultimate Skill (500 SP) to destroy the Dark Evil Wizard and win the game.
 * **6.3 Loss Condition `[REQUIRED]`**: Enemy attacks decrease the SP pool down to 0 SP, which destroys the fortress and ends the game.
 * **6.4 Pause and Restart Controls `[REQUIRED]`**: Escape toggles the pause menu, and R restarts the game immediately.
+* **6.5 Difficulty & Map Size Selection HUD `[ADDITIONAL]`**: The game starts paused until the player confirms a difficulty (Easy: 150 SP / 80 base HP / 4s wave timer; Medium: 100 SP / 100 base HP / 3s wave timer; Hard: 60 SP / 130 base HP / 2s wave timer) and one of 3 difficulty-specific map size presets (`40x24`/`50x30`/`60x36` on Easy, `45x26`/`50x30`/`55x34` on Medium, `38x22`/`50x30`/`65x40` on Hard), dynamically resizing the grid, clipping dungeon floor/path tiles, and framing the camera.
 
 ---
 
