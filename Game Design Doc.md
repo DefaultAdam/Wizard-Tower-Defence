@@ -8,7 +8,7 @@
 * **Story:** The Dark Evil Wizard tries to take over the fortress. The White Wizard defends the fortress using trained magic apprentices.
 * **Control Style:** The player does not control a character directly. Gameplay alternates between two views:
   1. **Battlefield View:** Watch incoming enemy waves, place apprentices, build barriers, combine units, and protect the fortress.
-  2. **Skill Tree View:** Spend Skill Points (SP) to unlock new apprentices.
+  2. **Skill Tree View:** Spend Tree Tokens to unlock apprentice specialisation paths after you have reached their SP milestones.
 * **Win Condition:** Purchase the **Ultimate Skill (500 SP)** to destroy the Dark Evil Wizard.
 * **Loss Condition:** Enemy attacks drain your SP pool down to **`0 SP`**, destroying the fortress (Game Over).
 
@@ -69,6 +69,11 @@ Features are in categories:
 * **5.4 Benched Apprentice Passive Generation `[ADDITIONAL]`**: Each benched unit awards $\text{Round}(\text{baseKillReward} \times 1.5)$ passive SP on every enemy kill during an active wave, accelerating milestone progression and funding upgrades.
 * **5.5 Milestone Unlocks & Thresholds `[ADDITIONAL]`**: The fortress SP pool is a progress meter which unlocks milestones at 100 SP (Level 0 Recruit), 250 SP (Level 1 Apprentice), 350 SP (Level 2 Veteran), 400 SP (Level 3 Master), and 500 SP (Ultimate Skill).
 * **5.6 Milestone Re-Locking & Regression `[ADDITIONAL]`**: If an attack puts your SP pool below an active milestone, that tier in the skill tree locks again until you regain enough SP to reach the milestone threshold.
+* **5.7 Tree Token Currency `[ADDITIONAL]`**:
+  * **Purpose:** Tree Tokens are used to unlock paths on the skill tree.
+  * **Starting Balance and Wave Reward** The game begins with 0 tree tokens. Every wave beaten rewards the player with 1 tree token.
+  * **Path Purchases:** The skill tree has 4 different branches for the 4 different tower types. A level 1 upgrade costs 1 tree token. A level 2 upgrade costs 2 tree tokens.
+  * **HUD Feedback:** Both the battlefield HUD and skill-tree window show the number of tree tokens that the player has. The paths on the skill tree state how many tree tokens are required to purchase them.
 
 ### 6. Game Objectives & Views
 * **6.1 Dual-View Gameplay `[ADDITIONAL]`**: The player does not control a character. The gameplay alternates between Battlefield View (watch incoming enemy waves, place apprentices, build barriers, combine units, protect fortress) and Skill Tree View (spend SP to unlock new apprentices; automatically initialized at startup if missing from the scene).

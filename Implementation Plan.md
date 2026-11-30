@@ -4,7 +4,7 @@
 * **Story:** The Dark Evil Wizard tries to take over the fortress. The White Wizard defends the fortress using trained magic apprentices.
 * **Control Style:** The player does not control a character directly. Gameplay alternates between two views:
   1. **Battlefield View:** Watch incoming enemy waves, place apprentices, build barriers, combine units, and protect the fortress.
-  2. **Skill Tree View:** Spend Skill Points (SP) to unlock new apprentices.
+  2. **Skill Tree View:** Spend Tree Tokens to unlock apprentice specialisation paths after you have reached their SP milestones.
 * **Win Condition:** Purchase the **Ultimate Skill (500 SP)** to destroy the Dark Evil Wizard.
 * **Loss Condition:** Enemy attacks drain your SP pool down to **`0 SP`**, destroying the fortress (Game Over).
 
@@ -24,7 +24,7 @@
 
 ---
 
-## 2. The SP Economy & Flow Graph
+## 2. The SP Economy, Tree Tokens & Flow Graph
 
 Skill Points (SP) are the **currency pool, and health of the fortress**.
 
@@ -159,9 +159,18 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 
 ---
 
+### D. Tree Token Currency
+
+* **Purpose:** Tree Tokens are used to unlock paths on the skill tree.
+* **Starting Balance and Wave Reward** The game begins with 0 tree tokens. Every wave beaten rewards the player with 1 tree token.
+* **Path Purchases:** The skill tree has 4 different branches for the 4 different tower types. A level 1 upgrade costs 1 tree token. A level 2 upgrade costs 2 tree tokens.
+* **HUD Feedback:** Both the battlefield HUD and skill-tree window show the number of tree tokens that the player has. The paths on the skill tree state how many tree tokens are required to purchase them.
+
+---
+
 ## 3. The 4 Apprentices
 
-### A. The 4 Level 1 Specialisations (Unlocked at 250 SP Milestone, 25 SP Path Fee)
+### A. The 4 Level 1 Specialisations (Unlocked at 250 SP Milestone, 1 Tree Token Path Fee)
 
 | Magic Type | Combat Role | Implemented Spell Behaviour | Best Strategic Use |
 | :--- | :--- | :--- | :--- |
@@ -173,7 +182,7 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 ### B. Apprentice Deployment Rules
 * **Bench:** Recruits wait in the 5-slot Reserve Bench (`B` hotkey). Units can be hired directly to the bench (20 SP), deployed to the field, or recalled from the field (preserving level, branch, Super status, and combat stats, and clearing active Imaginary walls). While benched, they generate $1.5\times$ passive SP per kill during active waves.
 * **Direct Placement:** You can place Level 0 recruits directly onto the battlefield for a 20 SP fee. They fight by throwing stones. Level 2 Veterans can also be placed directly for 150 SP once unlocked.
-* **Field Upgrades:** You can upgrade apprentices directly on the battlefield by paying their small upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after unlocking the branch path in the skill tree (25 SP for Lvl 1, 50 SP for Lvl 2).
+* **Field Upgrades:** You can upgrade apprentices directly on the battlefield by paying their upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after reaching the SP milestone for the tier and unlocking the branch path in the skill tree (1 Tree Token for Lvl 1, 2 Tree Tokens for Lvl 2).
 * **Apprentice Limits:** There is a dynamic maximum limit of apprentices you can place on the battlefield that scales with waves (`Wave + 4`, up to 25).
 * **Area of Effect Splash:** Level 2 Veterans throw boulders dealing area splash damage (2.0 to 2.5 radius, 50% splash damage).
 * **Apprentices Can't Die:** Once placed on the battlefield, apprentices don't die. But can be locked if they aren't in the right milestone. 

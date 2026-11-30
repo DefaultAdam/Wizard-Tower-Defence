@@ -4,14 +4,15 @@ using UnityEngine;
 public class SkillTree : MonoBehaviour
 {
     public static SkillTree instance; // static reference to skill tree
+    public int TreeTokens = 0; // current tree token balance
 
     public static readonly Branch[] branches = { Branch.Physical, Branch.Mechanic, Branch.Magic, Branch.Imaginary }; // all specialisation branches
 
     public int apprenticeUnlockSP = 250; // sp milestone needed to unlock level 1 apprentices
-    public int apprenticePathCost = 25; // sp cost to unlock an apprentice path in the skill tree
+    public int apprenticePathTokenCost = 1; // tree tokens needed to unlock an apprentice path
     public int apprenticeUpgradeCost = 100; // fee to upgrade recruit to level 1 apprentice
     public int veteranUnlockSP = 350; // sp milestone needed to unlock level 2 veterans
-    public int veteranPathCost = 50; // sp cost to unlock a veteran path in the skill tree
+    public int veteranPathTokenCost = 2; // tree tokens needed to unlock a veteran path
     public int veteranUpgradeCost = 150; // fee to upgrade apprentice to level 2 veteran
 
     private bool[] apprenticeUnlocked = new bool[5]; // unlocked apprentice paths indexed by branch
@@ -29,6 +30,23 @@ public class SkillTree : MonoBehaviour
     void Awake()
     {
         instance = this;
+        TreeTokens = 0;
+    }
+
+    public void AwardTreeToken()
+    {
+        TreeTokens++;
+    }
+
+    public bool TrySpendTreeTokens(int amount)
+    {
+        if (amount <= 0 || TreeTokens < amount)
+        {
+            return false;
+        }
+
+        TreeTokens = TreeTokens - amount;
+        return true;
     }
 
     // get current sp from hud
@@ -63,17 +81,16 @@ public class SkillTree : MonoBehaviour
         return 0;
     }
 
-    // get sp cost to unlock a level path in the skill tree
-    public int GetPathCost(int level)
+    public int GetPathTokenCost(int level)
     {
         if (level == 1)
         {
-            return apprenticePathCost;
+            return apprenticePathTokenCost;
         }
 
         if (level == 2)
         {
-            return veteranPathCost;
+            return veteranPathTokenCost;
         }
 
         return 0;
@@ -134,17 +151,25 @@ public class SkillTree : MonoBehaviour
             return false;
         }
 
-        if (GetCurrentSP() < GetPathCost(level))
+        int tokenCost = GetPathTokenCost(level);
+        string tokenName = "tree tokens";
+
+        if (tokenCost == 1)
         {
-            reason = "Not enough SP";
+            tokenName = "tree token";
+        }
+
+        if (TreeTokens < tokenCost)
+        {
+            reason = "Needs " + tokenCost + " " + tokenName;
             return false;
         }
 
-        reason = "Unlock: " + GetPathCost(level) + " SP";
+        reason = "Unlock: " + tokenCost + " " + tokenName;
         return true;
     }
 
-    // spend sp to unlock a skill tree path
+    // spend tree tokens to unlock a skill tree path
     public bool TryUnlockPath(Branch branch, int level)
     {
         string reason;
@@ -154,12 +179,11 @@ public class SkillTree : MonoBehaviour
             return false;
         }
 
-        int cost = GetPathCost(level);
+        int cost = GetPathTokenCost(level);
 
-        if (HUD.instance != null)
+        if (!TrySpendTreeTokens(cost))
         {
-            HUD.instance.DeductSP(cost);
-            HUD.instance.ShowDeduction(cost);
+            return false;
         }
 
         if (level == 1)
@@ -363,5 +387,35 @@ public class SkillTree : MonoBehaviour
         }
 
         return "Level 0 Recruit";
+    }
+
+    // short line saying what a paths power does, shown on the troop panel and skill tree
+    // veterans and masters get the stronger version so they share a line
+    public static string GetPowerDescription(Branch branch, int level)
+    {
+        bool veteran = level >= 2;
+
+        if (branch == Branch.Physical)
+        {
+            return veteran ? "Fires big energy bolts, faster" : "Fires big energy bolts between attacks";
+        }
+
+        if (branch == Branch.Mechanic)
+        {
+            return veteran ? "Throws enemies 3 tiles back" : "Throws enemies 2 tiles back down the path";
+        }
+
+        if (branch == Branch.Magic)
+        {
+            return veteran ? "Traps enemies in a bubble for 2.5s" : "Traps enemies in a bubble for 1.5s";
+        }
+
+        if (branch == Branch.Imaginary)
+        {
+            return veteran ? "Builds tougher walls, more often" : "Builds a wall on the path in front of enemies";
+        }
+
+        // recruits dont have a power
+        return "";
     }
 }

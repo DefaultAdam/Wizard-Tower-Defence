@@ -5,10 +5,13 @@ public class Projectile : MonoBehaviour
 {
     public float speed = 10f; // projectile movement speed
     public float damage = 20f; // damage dealt on hit
+    public static bool splashEnabled = false;
     public float aoeRadius = 0f;
     public float aoeDamagePercent = 0.5f;
     public Branch branch = Branch.None; // specialisation branch of the troop that fired
     public int level = 0; // level of the troop that fired
+    public bool showBoltImpact = false; // physical bolts burst into shards when they hit
+    public Color hitEffectColour = Color.white; // colour of that burst
     public int splashStoneCount = 8;
     public float splashEffectDuration = 0.35f;
 
@@ -66,6 +69,11 @@ public class Projectile : MonoBehaviour
         Vector3 hitPosition = target.position;
         Health targetHealth = target.GetComponent<Health>();
 
+        if (showBoltImpact)
+        {
+            BoltImpact.Spawn(hitPosition, hitEffectColour);
+        }
+
         if (targetHealth != null)
         {
             targetHealth.TakeDamage(damage);
@@ -74,7 +82,7 @@ public class Projectile : MonoBehaviour
         // path power goes on top of the normal hit and splash
         ApplyPower();
 
-        if (aoeRadius > 0f)
+        if (splashEnabled && aoeRadius > 0f)
         {
             DealAreaDamage(hitPosition);
             ShowSplashEffect(hitPosition);

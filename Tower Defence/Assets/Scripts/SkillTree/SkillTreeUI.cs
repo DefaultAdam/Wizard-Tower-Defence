@@ -7,7 +7,7 @@ public class SkillTreeUI : MonoBehaviour
     public static SkillTreeUI instance; // static reference to skill tree ui
 
     public GameObject window; // full screen skill tree window root
-    public Text spText; // window sp pool display
+    public Text spText; // window SP and tree token balances
     public Button openButton; // button to open skill tree window
     public Button closeButton; // button to close skill tree window
     public KeyCode toggleKey = KeyCode.Tab; // keyboard shortcut to toggle skill tree window
@@ -130,11 +130,6 @@ public class SkillTreeUI : MonoBehaviour
     {
         isOpen = true;
 
-        if (ReserveBenchUI.instance != null && ReserveBenchUI.instance.isOpen)
-        {
-            ReserveBenchUI.instance.Close();
-        }
-
         if (window != null)
         {
             window.SetActive(true);
@@ -172,7 +167,7 @@ public class SkillTreeUI : MonoBehaviour
 
         if (spText != null)
         {
-            spText.text = "SP: " + skillTree.GetCurrentSP();
+            spText.text = "SP: " + skillTree.GetCurrentSP() + "   Tree tokens: " + skillTree.TreeTokens;
         }
 
         UpdateNodeButton(physicalApprenticeButton, physicalApprenticeText, Branch.Physical, 1);
@@ -199,12 +194,15 @@ public class SkillTreeUI : MonoBehaviour
         string reason;
         bool canUnlock = skillTree.CanUnlockPath(branch, level, out reason);
 
+        // small power line under the name so players know what theyre unlocking
+        string power = "\n<size=13>" + SkillTree.GetPowerDescription(branch, level) + "</size>";
+
         if (unlocked)
         {
             button.interactable = false;
             if (label != null)
             {
-                label.text = SkillTree.GetTroopName(branch, level) + "\n(UNLOCKED)";
+                label.text = SkillTree.GetTroopName(branch, level) + "\n(UNLOCKED)" + power;
             }
         }
         else
@@ -212,7 +210,7 @@ public class SkillTreeUI : MonoBehaviour
             button.interactable = canUnlock;
             if (label != null)
             {
-                label.text = SkillTree.GetTroopName(branch, level) + "\n(" + reason + ")";
+                label.text = SkillTree.GetTroopName(branch, level) + "\n(" + reason + ")" + power;
             }
         }
     }
