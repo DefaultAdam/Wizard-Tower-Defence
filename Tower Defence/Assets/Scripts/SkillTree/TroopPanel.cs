@@ -47,8 +47,7 @@ public class TroopPanel : MonoBehaviour
             tower = GridSelector.instance.GetInspectedTower();
         }
 
-        if ((SkillTreeUI.instance != null && SkillTreeUI.instance.isOpen) ||
-            (ReserveBenchUI.instance != null && ReserveBenchUI.instance.isOpen))
+        if (SkillTreeUI.instance != null && SkillTreeUI.instance.isOpen)
         {
             tower = null;
         }

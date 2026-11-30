@@ -22,6 +22,7 @@ public class GridSelector : MonoBehaviour
     public bool isPlacing = false;
     public bool isSelectingFusion = false; // true after pressing the inspector Fuse button
     public bool isPlacingFusion = false; // preview the fused tower before consuming the originals
+    public bool isBenchDragging = false;
     public int deployingSlotIndex = -1; // bench slot currently being placed
 
     private Tower hoveredTower; // troop currently under the mouse
@@ -95,16 +96,10 @@ public class GridSelector : MonoBehaviour
 
     private void Update()
     {
-        // block selection and placement until difficulty is confirmed
-        if (DifficultySelectionHUD.instance != null && !DifficultySelectionHUD.instance.isConfigured)
+        if (isBenchDragging)
         {
-            if (highlight != null)
-            {
-                highlight.enabled = false;
-            }
             return;
         }
-
         if (grid == null || sceneCamera == null)
         {
             return;
@@ -403,6 +398,127 @@ public class GridSelector : MonoBehaviour
         isSelectingFusion = true;
     }
 
+    // start drag from bench slot
+    public void StartBenchDrag(int slotIndex)
+    {
+        if (placedTowers >= maxTowers)
+        {
+            return;
+        }
+
+        if (ReserveBench.instance == null || !ReserveBench.instance.IsSlotOccupied(slotIndex))
+        {
+            return;
+        }
+
+        isBenchDragging = true;
+        deployingSlotIndex = slotIndex;
+        selectedTroopIndex = 0;
+        ClearSelection();
+
+        if (HUD.instance != null)
+        {
+            BenchUnit unit = ReserveBench.instance.slots[slotIndex];
+            HUD.instance.ShowUnitInspector(unit.GetTroopName(), SkillTree.GetLevelName(unit.level), "Drag and drop onto map to deploy.");
+        }
+    }
+
+    // update drag preview highlight given screen position
+    public void UpdateBenchDrag(Vector3 screenPos)
+    {
+        if (grid == null || sceneCamera == null || highlight == null || deployingSlotIndex < 0)
+        {
+            return;
+        }
+
+        Ray ray = sceneCamera.ScreenPointToRay(screenPos);
+        Plane gridPlane = new Plane(Vector3.up, new Vector3(0f, grid.transform.position.y, 0f));
+        if (!gridPlane.Raycast(ray, out float distance))
+        {
+            highlight.enabled = false;
+            return;
+        }
+
+        Vector3 mouseWorldPosition = ray.GetPoint(distance);
+        Vector2Int cell = grid.convertWorldPosToCell(mouseWorldPosition);
+        if (!grid.IsInsideGrid(cell))
+        {
+            highlight.enabled = false;
+            return;
+        }
+
+        Vector3 center = grid.GetCellCenter(cell);
+        float halfSize = grid.cellSize * 0.49f;
+        bool deployingSuper = IsDeployingSuper();
+        if (deployingSuper)
+        {
+            center += new Vector3(grid.cellSize * 0.5f, 0f, grid.cellSize * 0.5f);
+            halfSize = grid.cellSize * 0.99f;
+        }
+
+        float y = center.y + 0.28f;
+        highlight.SetPosition(0, new Vector3(center.x - halfSize, y, center.z - halfSize));
+        highlight.SetPosition(1, new Vector3(center.x - halfSize, y, center.z + halfSize));
+        highlight.SetPosition(2, new Vector3(center.x + halfSize, y, center.z + halfSize));
+        highlight.SetPosition(3, new Vector3(center.x + halfSize, y, center.z - halfSize));
+        highlight.SetPosition(4, new Vector3(center.x - halfSize, y, center.z - halfSize));
+
+        int footprint = deployingSuper ? 2 : 1;
+        SetHighlightColour((CanPlaceTowerFootprint(cell, footprint) && placedTowers < maxTowers) ? Color.green : Color.red);
+        highlight.enabled = true;
+    }
+
+    // complete drag drop from bench onto grid cell
+    public bool CompleteBenchDrag(int slotIndex, Vector3 screenPos)
+    {
+        isBenchDragging = false;
+        if (grid == null || sceneCamera == null || slotIndex < 0 || ReserveBench.instance == null || !ReserveBench.instance.IsSlotOccupied(slotIndex))
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        if (placedTowers >= maxTowers)
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        Ray ray = sceneCamera.ScreenPointToRay(screenPos);
+        Plane gridPlane = new Plane(Vector3.up, new Vector3(0f, grid.transform.position.y, 0f));
+        if (!gridPlane.Raycast(ray, out float distance))
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        Vector3 mouseWorldPosition = ray.GetPoint(distance);
+        Vector2Int cell = grid.convertWorldPosToCell(mouseWorldPosition);
+        if (!grid.IsInsideGrid(cell))
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        bool deployingSuper = ReserveBench.instance.slots[slotIndex].isSuper;
+        int footprint = deployingSuper ? 2 : 1;
+        if (!CanPlaceTowerFootprint(cell, footprint))
+        {
+            CancelPlacement();
+            return false;
+        }
+
+        Vector3 center = grid.GetCellCenter(cell);
+        if (deployingSuper)
+        {
+            center += new Vector3(grid.cellSize * 0.5f, 0f, grid.cellSize * 0.5f);
+        }
+
+        deployingSlotIndex = slotIndex;
+        TryPlaceTower(cell, center);
+        return true;
+    }
+
     // start tower placement mode and display recruit inspector
     public void StartPlacement()
     {
@@ -534,6 +650,7 @@ public class GridSelector : MonoBehaviour
     public void CancelPlacement()
     {
         isPlacing = false;
+        isBenchDragging = false;
         deployingSlotIndex = -1;
         if (highlight != null)
         {
