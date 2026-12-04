@@ -92,6 +92,47 @@ public static class PlayerControls
         return Input.GetKey(GetKey(action));
     }
 
+    // assign a key after checking that it is usable and not already taken
+    public static bool TrySetKey(ControlAction action, KeyCode key, out string error)
+    {
+        EnsureLoaded();
+        error = "";
+
+        if (!IsBindableKey(key))
+        {
+            error = "That key cannot be bound.";
+            return false;
+        }
+
+        foreach (KeyValuePair<ControlAction, KeyCode> pair in bindings)
+        {
+            if (pair.Key != action && pair.Value == key)
+            {
+                error = "Already used by " + GetActionLabel(pair.Key) + ".";
+                return false;
+            }
+        }
+
+        bindings[action] = key;
+        PlayerPrefs.SetInt(GetPrefsKey(action), (int)key);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    // restore every binding to its default key and save immediately
+    public static void ResetToDefaults()
+    {
+        EnsureLoaded();
+
+        foreach (ControlAction action in AllActions)
+        {
+            bindings[action] = defaultBindings[action];
+            PlayerPrefs.SetInt(GetPrefsKey(action), (int)defaultBindings[action]);
+        }
+
+        PlayerPrefs.Save();
+    }
+
     public static bool IsBindableKey(KeyCode key)
     {
         if (key == KeyCode.None)
