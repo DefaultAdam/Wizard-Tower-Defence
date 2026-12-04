@@ -155,6 +155,12 @@ public class GameManager : MonoBehaviour
     {
         isPaused = true;
 
+        if (GridSelector.instance != null)
+        {
+            GridSelector.instance.CancelPlacement();
+            GridSelector.instance.ClearSelection();
+        }
+
         ApplyTimeScale();
 
         if (pausePanel != null)
