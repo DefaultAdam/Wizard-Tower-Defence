@@ -40,7 +40,7 @@ Features are in categories:
 * **2.1 Grid Paths & Edge Spawning `[REQUIRED]`**: Enemies spawn at the edge of the map and walk along grid paths toward the fortress in the centre.
   * **3 Distinct Lanes & Scaled Layouts**: Three structured spawn lanes (Left, Top, and Right paths) with dedicated Small, Medium, and Large path layouts that scale with the selected map size, framed by a Dungeon environment (`DungeonTiles` with perimeter walls, towers, and props).
 * **2.2 Fortress Breach & Attack Damage `[REQUIRED]`**: When an enemy reaches the fortress, it does attack damage directly against the SP pool and dies immediately.
-* **2.3 Obstacle & Roadblock Interactions `[ADDITIONAL]`**: Imaginary walls are physical roadblocks placed on path cells (1 active wall per troop). Enemies stop `0.6` cells in front and deal `25 DPS` until the wall breaks (shrinking as it takes damage) or expires before continuing toward the fortress.
+* **2.3 Obstacle & Roadblock Interactions `[ADDITIONAL]`**: Imaginary walls are physical roadblocks placed on path cells (1 active wall per troop). Enemies stop `0.6` cells in front and deal `25 DPS` until the wall breaks (shrinking as it takes damage) or expires before continuing toward the fortress. While blocked, Disrupt enemies take `20 DPS` from the wall.
 
 ### 3. Combat, Spells & 4 Magic Specialiations
 * **3.1 Level 0 Recruit Combat `[REQUIRED]`**: Level 0 Basic Recruit throws stones to defend the path and eliminate enemy health bars.
@@ -53,7 +53,7 @@ Features are in categories:
   * **Super Mechanic (Gravitational Slam):** AoE slam within `attackRange` dealing tower damage and throwing all hit enemies back `18` tiles ($6\times$ veteran `3`-tile throw) with `1.5x` throw duration.
   * **Super Magic (Stasis Storm):** `6`-tile radius storm dealing tower damage and bubbling all hit enemies for `15s` ($6\times$ veteran `2.5s` freeze).
   * **Super Imaginary (Fortified Wall):** Builds a fortified wall with `1200 HP` ($6\times$ veteran `200 HP`), `4s` cooldown, `10s` lifetime, and 1 active wall limit.
-* **3.7 1:1 Counter Weakness Matrix `[ADDITIONAL]`**: 1:1 Weakness Matrix ($2\times$ Multipliers) where Grunt takes $2\times$ damage from Physical, Juggernaut takes $2\times$ throw distance from Mechanic, Sprint takes $2\times$ bubble duration from Magic, and Disrupt takes $2\times$ wall collision damage from Imaginary.
+* **3.7 1:1 Counter Weakness Matrix `[ADDITIONAL]`**: 1:1 Weakness Matrix ($2\times$ Multipliers) where Grunt takes $2\times$ damage from Physical, Juggernaut takes $2\times$ throw distance from Mechanic, Sprint takes $2\times$ bubble duration from Magic, and Disrupt takes `20 DPS` wall collision damage from Imaginary.
 * **3.8 Area of Effect Splash Combat `[REQUIRED]`**: Level 2 Veterans throw boulders dealing area of effect splash damage (2.0 to 2.5 radius, 50% splash damage).
 
 ### 4. Enemy Archetypes & Attack Damage

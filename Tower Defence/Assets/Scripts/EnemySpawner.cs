@@ -6,8 +6,10 @@ public class EnemySpawner : MonoBehaviour
     public GameObject enemyPrefab; // enemy prefab to spawn
     public GameObject sprintPrefab;
     public GameObject juggernautPrefab;
+    public GameObject disruptPrefab;
     public int sprintStartWave = 3;
     public int juggernautStartWave = 5;
+    public int disruptStartWave = 6;
     public int healthScalingStartWave = 3; // wave when enemy health increase begins
     public Grid grid; // reference to grid
     public float timeBetweenWaves = 3f; // countdown between waves in seconds
@@ -276,6 +278,26 @@ public class EnemySpawner : MonoBehaviour
         if (currentWave < juggernautStartWave)
         {
             if (sprintPrefab != null && roll < 0.50f)
+            {
+                return sprintPrefab;
+            }
+
+            return enemyPrefab;
+        }
+
+        if (currentWave >= disruptStartWave)
+        {
+            if (roll < 0.05f)
+            {
+                return disruptPrefab;
+            }
+
+            if (juggernautPrefab != null && roll < 0.25f)
+            {
+                return juggernautPrefab;
+            }
+
+            if (sprintPrefab != null && roll < 0.55f)
             {
                 return sprintPrefab;
             }
