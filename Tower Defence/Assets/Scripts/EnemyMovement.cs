@@ -187,6 +187,32 @@ public class EnemyMovement : MonoBehaviour
             return;
         }
 
+        // magic resistance aura around the disrupt enemies
+        float auraRadius = 2f;
+        auraRadius = auraRadius * grid.cellSize;
+
+        foreach (Enemy nearbyEnemy in FindObjectsByType<Enemy>(FindObjectsSortMode.None))
+        {
+            if (nearbyEnemy.enemyType != EnemyType.Disrupt)
+            {
+                continue;
+            }
+
+            Health nearbyHealth = nearbyEnemy.GetComponent<Health>();
+            if ((nearbyHealth == null) || (nearbyHealth.isDead) || (nearbyHealth.currentHealth <= 0f))
+            {
+                continue;
+            }
+
+            Vector3 offset = nearbyEnemy.transform.position - transform.position;
+            offset.y = 0f;
+            if (offset.magnitude <= auraRadius)
+            {
+                duration = duration * 0.75f;
+                break;
+            }
+        }
+
         Pause(duration);
         isFloating = true;
         ShowBubble(bubbleMaterial);
