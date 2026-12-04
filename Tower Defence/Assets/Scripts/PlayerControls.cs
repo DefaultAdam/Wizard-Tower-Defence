@@ -82,6 +82,16 @@ public static class PlayerControls
         return bindings[action];
     }
 
+    public static bool IsDown(ControlAction action)
+    {
+        return Input.GetKeyDown(GetKey(action));
+    }
+
+    public static bool IsHeld(ControlAction action)
+    {
+        return Input.GetKey(GetKey(action));
+    }
+
     public static bool IsBindableKey(KeyCode key)
     {
         if (key == KeyCode.None)
@@ -96,6 +106,89 @@ public static class PlayerControls
         }
 
         return true;
+    }
+
+    public static string GetKeyLabel(ControlAction action)
+    {
+        return GetKeyLabel(GetKey(action));
+    }
+
+    public static string GetKeyLabel(KeyCode key)
+    {
+        switch (key)
+        {
+            case KeyCode.Escape:
+                return "Esc";
+            case KeyCode.Return:
+                return "Enter";
+            case KeyCode.KeypadEnter:
+                return "Num Enter";
+            case KeyCode.LeftControl:
+                return "Left Ctrl";
+            case KeyCode.RightControl:
+                return "Right Ctrl";
+            case KeyCode.LeftShift:
+                return "Left Shift";
+            case KeyCode.RightShift:
+                return "Right Shift";
+            case KeyCode.LeftAlt:
+                return "Left Alt";
+            case KeyCode.RightAlt:
+                return "Right Alt";
+            case KeyCode.UpArrow:
+                return "Up Arrow";
+            case KeyCode.DownArrow:
+                return "Down Arrow";
+            case KeyCode.LeftArrow:
+                return "Left Arrow";
+            case KeyCode.RightArrow:
+                return "Right Arrow";
+            case KeyCode.PageUp:
+                return "Page Up";
+            case KeyCode.PageDown:
+                return "Page Down";
+            case KeyCode.Mouse0:
+                return "Left Click";
+            case KeyCode.Mouse1:
+                return "Right Click";
+        }
+
+        string label = key.ToString();
+
+        if (label.StartsWith("Alpha", StringComparison.Ordinal) && label.Length == 6)
+        {
+            return label.Substring(5);
+        }
+
+        if (label.StartsWith("Keypad", StringComparison.Ordinal) && label.Length > 6)
+        {
+            return "Num " + label.Substring(6);
+        }
+
+        return label;
+    }
+
+    public static string GetActionLabel(ControlAction action)
+    {
+        switch (action)
+        {
+            case ControlAction.Pause:
+                return "Pause / Resume";
+            case ControlAction.ToggleSpeed:
+                return "Toggle Speed";
+            case ControlAction.ReturnToMenu:
+                return "Return to Menu (hold)";
+            case ControlAction.SkillTree:
+                return "Skill Tree";
+            case ControlAction.QuickRecruit:
+                return "Quick Recruit";
+            case ControlAction.BenchTower:
+                return "Bench Tower";
+            case ControlAction.CutsceneNext:
+                return "Next Cutscene Slide";
+        }
+
+        return action.ToString();
     }
 
     private static string GetPrefsKey(ControlAction action)
