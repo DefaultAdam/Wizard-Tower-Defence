@@ -9,11 +9,18 @@ public class GameManager : MonoBehaviour
     public GameObject pausePanel; // pause screen overlay
     public string menuSceneName = "MainMenu"; // name of main menu scene
     public bool isPaused = false; // current pause state
+    public float currentSpeed = 1f; // selected game speed, 1x or 2x
+
+    public bool IsDoubleSpeed
+    {
+        get { return currentSpeed > 1.5f; }
+    }
 
     // set instance and reset time scale on awake
     void Awake()
     {
         instance = this;
+        currentSpeed = 1f;
         Time.timeScale = 1f;
         isPaused = false;
     }
@@ -21,10 +28,12 @@ public class GameManager : MonoBehaviour
     // initialise pause panel reference and ensure unpaused on start
     void Start()
     {
+        currentSpeed = 1f;
+
         // keep paused until difficulty is confirmed
         if (DifficultySelectionHUD.instance == null || DifficultySelectionHUD.instance.isConfigured)
         {
-            Time.timeScale = 1f;
+            ApplyTimeScale();
         }
         else
         {
@@ -44,18 +53,9 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // handle pause and restart key input
+    // handle pause speed and return key input
     void Update()
     {
-        if (IsGameEnded())
-        {
-            if (Input.GetKeyDown(KeyCode.R) || Input.GetKeyDown(KeyCode.Escape))
-            {
-                ReturnToMenu();
-            }
-
-            return;
-        }
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -65,6 +65,22 @@ public class GameManager : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.R))
         {
             ReturnToMenu();
+        }
+
+        // the difficulty modal owns the pause until the player confirms it
+        if (DifficultySelectionHUD.instance != null && !DifficultySelectionHUD.instance.isConfigured)
+        {
+            return;
+        }
+
+        if (PlayerControls.IsDown(ControlAction.Pause))
+        {
+            TogglePause();
+        }
+
+        if (PlayerControls.IsDown(ControlAction.ToggleSpeed))
+        {
+            ToggleGameSpeed();
         }
     }
 
@@ -97,7 +113,8 @@ public class GameManager : MonoBehaviour
     public void PauseGame()
     {
         isPaused = true;
-        Time.timeScale = 0f;
+
+        ApplyTimeScale();
 
         if (pausePanel != null)
         {
@@ -105,11 +122,11 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    // resume game and unfreeze time
+    // resume game and restore the selected speed
     public void ResumeGame()
     {
         isPaused = false;
-        Time.timeScale = 1f;
+        ApplyTimeScale();
 
         if (pausePanel != null)
         {
@@ -117,9 +134,54 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // switch between normal and double game speed
+    public void ToggleGameSpeed()
+    {
+        if (IsDoubleSpeed)
+        {
+            currentSpeed = 1f;
+        }
+        else
+        {
+            currentSpeed = 2f;
+        }
+
+        ApplyTimeScale();
+
+        if (HUD.instance != null)
+        {
+            HUD.instance.RefreshSpeedButton();
+        }
+    }
+
+    // apply the selected speed unless paused configuring or a cutscene holds the game at zero
+    public void ApplyTimeScale()
+    {
+        if (CutscenePlayer.instance != null && CutscenePlayer.instance.isPlaying)
+        {
+            return;
+        }
+
+        if (DifficultySelectionHUD.instance != null && !DifficultySelectionHUD.instance.isConfigured)
+        {
+            Time.timeScale = 0f;
+            return;
+        }
+
+        if (isPaused)
+        {
+            Time.timeScale = 0f;
+        }
+        else
+        {
+            Time.timeScale = currentSpeed;
+        }
+    }
+
     // restart active scene and reset time scale
     public void RestartGame()
     {
+        currentSpeed = 1f;
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
@@ -127,6 +189,7 @@ public class GameManager : MonoBehaviour
     // return to main menu scene and reset time scale
     public void ReturnToMenu()
     {
+        currentSpeed = 1f;
         Time.timeScale = 1f;
         SceneManager.LoadScene(menuSceneName);
     }
