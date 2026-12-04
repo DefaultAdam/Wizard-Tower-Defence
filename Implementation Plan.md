@@ -215,17 +215,17 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 ### The 4 Enemy Archetypes
 1. **`Sprint`:** Fast runner that runs quickly across the path towards the fortress.
 2. **`Grunt`:** Standard infantry that attacks in groups.
-3. **`Disrupt`:** Anti-magic specialist that counters magic energy.
+3. **`Disrupt`:** Immune to freezing from magic attacks. Also provides an aura to nearby enemies that gives 25% freeze resist
 4. **`Juggernaut`:** Heavily armoured tank with massive health.
 
-### 1:1 Weakness Matrix ($2\times$ Multipliers)
+### 1:1 Weakness Matrix
 
 | Enemy Archetype | Main Threat | Weakness | Detailed Mechanical Weakness Effect |
 | :--- | :--- | :--- | :--- |
 | **`Grunt`** | Pushes in large groups | **Physical** | **$2\times$ Damage:** Grunts have basic armour. Energy bolts deal double damage. |
 | **`Juggernaut`** | Heavy armour and high health | **Mechanic** | **$2\times$ Throw Distance:** Armour does not stop physics force. Mechanic spells throw the Juggernaut twice as far back. |
 | **`Sprint`** | Moves quickly | **Magic** | **$2\times$ Bubble Duration:** Sprint relies entirely on movement speed. Magic bubbles keep Sprint floating in midair for twice as long. |
-| **`Disrupt`** | Cancels magic energy | **Imaginary** | **$2\times$ Wall Collision Damage:** Disrupt can only cancel magical energy. Imaginary walls are physical objects, so Disrupt cannot cancel them. When Disrupt hits a wall, it takes double damage from the impact. |
+| **`Disrupt`** | Bubble immunity and a resistance aura | **Imaginary** | **20 DPS While Blocked:** Imaginary walls damage Disrupt continuously while it is being blocked by the wall.
 
 ---
 
@@ -245,8 +245,8 @@ When an enemy reaches the fortress, it does attack damage directly against the S
 
 * **Grid Paths & Enemy Movement:** Enemies spawn at the edge of the map and walk along 3 scaled grid paths (`BuildSmallPaths`, `BuildMediumPaths`, `BuildLargePaths`) towards the fortress in the centre, framed by the Dungeon environment (`DungeonTiles` with perimeter walls, towers, and props).
 * **Attack Obstacle Logic:**
-  * **Imaginary Walls:** Physical roadblocks. Enemies stop `0.6` cells in front and deal `25 DPS` until the wall breaks (shrinking with damage) or expires before continuing towards the fortress.
-  * **Magic Bubbles:** Lifts enemies into midair, preventing movement or attacks until the bubble pops (`2s` post-pop immunity).
+  * **Imaginary Walls:** Physical roadblocks. Enemies stop `0.6` cells in front and deal `25 DPS` until the wall breaks (shrinking with damage) or expires before continuing towards the fortress. Blocked Disrupts take `20 DPS` from the wall, while other enemies do not take any damage.
+  * **Magic Bubbles:** Lifts enemies into midair, preventing movement or attacks until the bubble pops (`2s` post-pop immunity). Disrupt is immune to freezing, and its aura reduces bubble duration of nearby enemies by `25%`. Attack damage is not changed.
   * **Mechanic Throws:** Brings enemies backward down the path in a parabolic arc (`3s` throw cooldown), forcing them to re-walk.
   * **Apprentices:** Apprentices can't die. They remain on the field to attack enemies continually.
 
@@ -259,25 +259,28 @@ Enemy health increases from **Round 3**, and then steadily gains difficulty:
 * **Standard (Grunt):** 100 HP base; flat for Rounds 1–2; gains **+20 HP** each round starting from Round 3.
 * **Sprint:** 50 HP base; debuts on **Round 3** at base health; gains **+10 HP** each round starting from Round 4.
 * **Juggernaut:** 400 HP base; debuts on **Round 5** at base health; gains **+50 HP** each round starting from Round 6.
+* **Disrupt:** 200 HP base; debuts on **Round 6** at base health; gains **+30 HP** each round starting from Round 7.
 
-| Wave | Standard Enemy (+20/wave) | Sprint Enemy (+10/wave) | Juggernaut Enemy (+50/wave) |
-| :---: | :---: | :---: | :---: |
-| **Wave 1** | **100 HP** | *(not spawning)* | *(not spawning)* |
-| **Wave 2** | **100 HP** *(flat base)* | *(not spawning)* | *(not spawning)* |
-| **Wave 3** | **120 HP** | **50 HP** *(debut base)* | *(not spawning)* |
-| **Wave 4** | **140 HP** | **60 HP** | *(not spawning)* |
-| **Wave 5** | **160 HP** | **70 HP** | **400 HP** *(debut base)* |
-| **Wave 6** | **180 HP** | **80 HP** | **450 HP** |
+| Wave | Standard Enemy (+20/wave) | Sprint Enemy (+10/wave) | Juggernaut Enemy (+50/wave) | Disrupt Enemy (+30/wave) |
+| :---: | :---: | :---: | :---: | :---: |
+| **Wave 1** | **100 HP** | *(not spawning)* | *(not spawning)* | *(not spawning)* |
+| **Wave 2** | **100 HP** *(flat base)* | *(not spawning)* | *(not spawning)* | *(not spawning)* |
+| **Wave 3** | **120 HP** | **50 HP** *(debut base)* | *(not spawning)* | *(not spawning)* |
+| **Wave 4** | **140 HP** | **60 HP** | *(not spawning)* | *(not spawning)* |
+| **Wave 5** | **160 HP** | **70 HP** | **400 HP** *(debut base)* | *(not spawning)* |
+| **Wave 6** | **180 HP** | **80 HP** | **450 HP** | **200 HP** *(debut base)* |
 
 ### B. Wave-Tiered Spawn Distribution
 * **Waves 1–2:** 100% Standard enemies.
 * **Waves 3–4:** 50% Standard enemies, 50% Sprint enemies.
-* **Waves 5+:** 47.5% Standard enemies, 32.5% Sprint enemies, 20% Juggernaut enemies.
+* **Wave 5:** 47.5% Standard enemies, 32.5% Sprint enemies, 20% Juggernaut enemies.
+* **Waves 6+:** 45% Standard enemies, 30% Sprint enemies, 20% Juggernaut enemies, 5% Disrupt enemies.
 
 ### C. Movement Speeds
 * **Standard (Grunt):** 2.0 units/s
 * **Sprint:** 4.0 units/s
 * **Juggernaut:** 1.25 units/s
+* **Disrupt:** 2.5 units/s
 
 ### D. Wave Spawner Mechanics
 * **Spawn Intervals:** Begins at 0.4s and reduces by 0.05s per wave down to a 0.15s minimum.
@@ -301,4 +304,3 @@ Enemy health increases from **Round 3**, and then steadily gains difficulty:
   * **Easy:** Compact (`40x24`), Standard (`50x30`), Spacious (`60x36`).
   * **Medium:** Small (`45x26`), Default (`50x30`), Expansive (`55x34`).
   * **Hard:** Cramped (`38x22`), Grand (`50x30`), Colossal (`65x40`).
-* **Planned (Not Yet Implemented):** `Disrupt` enemy archetype and the `1:1 Weakness Matrix` ($2\times$ multipliers) remain planned for future updates.

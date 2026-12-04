@@ -53,6 +53,7 @@ A 3D grid-based tower defence game developed in Unity and deployed to WebGL. Def
    * **Grunt:** Standard enemies that moves along the paths in groups from wave 1.
    * **Sprint:** Fast runner that moves quickly towards the fortress, starting from wave 3.
    * **Juggernaut:** Heavily armoured tank with high health, starting from wave 5.
+   * **Disrupt:** anti-magic enemy, immune to bubble freezing and provides an aura that gives 25% resistance to freezing for nearby enemies, starting from wave 6
 
 ---
 
