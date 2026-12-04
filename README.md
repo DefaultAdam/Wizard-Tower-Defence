@@ -63,7 +63,7 @@ AI tools were used in this repository for:
 * **CI/CD Pipeline Setup:** AI was used to design and configure the automated GitHub Actions workflow (`.github/workflows/deploy.yml`), including Pull Request validation checks (checking for forbidden cache folders, missing `.meta` files, merge conflict markers, and Unity version mismatches) and automated WebGL build and deployment to GitHub Pages.
 * **Code Debugging & Diagnostics:** AI assistance was used as an debugging tool to diagnose compilation errors, resolve Unity C# script issues, and troubleshoot logic edge cases (such as UI raycast interception, grid coordinate conversions, and wave spawn sequencing).
 * **Pull Request Descriptions & Commit Formatting:** AI assistance was used to help write Pull Request descriptions, summarise iterative changes, and ensure consistent message formatting across development branches.
-
+* **GitHub Issue Descriptions** AI assistance was used to help write descriptions of features and implementation checklists for GitHub issues
 
 ---
 
