@@ -102,8 +102,8 @@ public class Grid : MonoBehaviour
     // small map layout: shorter paths and faster pressure
     private void BuildSmallPaths()
     {
-        int topSpawnY = height - 1;
-        int rightSpawnX = width - 1;
+        int topSpawnY = 29;
+        int rightSpawnX = 49;
 
         Vector2Int[] smallLeftTurns = new Vector2Int[]
         {
@@ -124,9 +124,9 @@ public class Grid : MonoBehaviour
             new Vector2Int(35, 14), new Vector2Int(27, 14)
         };
 
-        leftPath = ConnectTurns(smallLeftTurns);
-        topPath = ConnectTurns(smallTopTurns);
-        rightPath = ConnectTurns(smallRightTurns);
+        leftPath = ConnectTurns(ScaleTurns(smallLeftTurns, 0));
+        topPath = ConnectTurns(ScaleTurns(smallTopTurns, 1));
+        rightPath = ConnectTurns(ScaleTurns(smallRightTurns, 2));
     }
 
     // medium map layout: balanced classic routes
@@ -155,9 +155,9 @@ public class Grid : MonoBehaviour
             new Vector2Int(40, 14), new Vector2Int(27, 14)
         };
 
-        leftPath = ConnectTurns(medLeftTurns);
-        topPath = ConnectTurns(medTopTurns);
-        rightPath = ConnectTurns(medRightTurns);
+        leftPath = ConnectTurns(ScaleTurns(medLeftTurns, 0));
+        topPath = ConnectTurns(ScaleTurns(medTopTurns, 1));
+        rightPath = ConnectTurns(ScaleTurns(medRightTurns, 2));
     }
 
     // large map layout: long sweeping marathon paths
@@ -189,9 +189,56 @@ public class Grid : MonoBehaviour
             new Vector2Int(27, 14)
         };
 
-        leftPath = ConnectTurns(largeLeftTurns);
-        topPath = ConnectTurns(largeTopTurns);
-        rightPath = ConnectTurns(largeRightTurns);
+        leftPath = ConnectTurns(ScaleTurns(largeLeftTurns, 0));
+        topPath = ConnectTurns(ScaleTurns(largeTopTurns, 1));
+        rightPath = ConnectTurns(ScaleTurns(largeRightTurns, 2));
+    }
+
+    private Vector2Int[] ScaleTurns(Vector2Int[] turns, int pathIndex)
+    {
+        Vector2Int[] scaled = new Vector2Int[turns.Length];
+        float scaleX = (width - 1) / 49f;
+        float scaleY = (height - 1) / 29f;
+
+        for (int i = 0; i < turns.Length; i++)
+        {
+            scaled[i] = new Vector2Int(
+                Mathf.RoundToInt(turns[i].x * scaleX),
+                Mathf.RoundToInt(turns[i].y * scaleY)
+            );
+        }
+
+        Vector2Int end;
+
+        if (pathIndex == 0)
+        {
+            end = new Vector2Int(fortressMin.x - 1, fortressMin.y + 1);
+        }
+        else if (pathIndex == 1)
+        {
+            end = new Vector2Int(fortressMin.x + 2, fortressMax.y + 1);
+        }
+        else
+        {
+            end = new Vector2Int(fortressMax.x + 1, fortressMin.y + 1);
+        }
+
+        int last = scaled.Length - 1;
+        scaled[last] = end;
+
+        if (last >= 1)
+        {
+            if (pathIndex == 1)
+            {
+                scaled[last - 1].x = end.x;
+            }
+            else
+            {
+                scaled[last - 1].y = end.y;
+            }
+        }
+
+        return scaled;
     }
 
     // connect turning points into contiguous cells
