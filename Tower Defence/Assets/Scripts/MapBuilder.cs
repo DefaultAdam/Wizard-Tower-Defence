@@ -8,6 +8,11 @@ public class MapBuilder : MonoBehaviour
     public Grid grid;
     public string oldMapName = "DungeonTiles";
     public string groundName = "Ground";
+    public string fortressName = "Fortress Castle";
+    public bool frameCamera = true;
+    public float safeBottom = 0.17f;
+    public float safeTop = 0.95f;
+    public float safeSide = 0.03f;
     public float groundMargin = 2f;
     public float wallHeightRatio = 0.69f;
     public float lowerWallShare = 0.82f;
@@ -127,6 +132,130 @@ public class MapBuilder : MonoBehaviour
         BuildGroundPlane();
         BuildFloor();
         BuildWalls();
+        PlaceFortress();
+        FrameCamera();
+    }
+
+    void FrameCamera()
+    {
+        if (!frameCamera)
+        {
+            return;
+        }
+
+        Camera cam = Camera.main;
+
+        if (cam == null || cam.orthographic)
+        {
+            return;
+        }
+
+        List<Vector3> points = GetFramePoints();
+        Transform camTransform = cam.transform;
+        Vector3 origin = grid.transform.position;
+
+        Vector3 target = new Vector3(
+            origin.x + grid.width * grid.cellSize * 0.5f,
+            0f,
+            origin.z + grid.height * grid.cellSize * 0.5f
+        );
+
+        float distance = Vector3.Distance(camTransform.position, target);
+
+        if (distance < 1f)
+        {
+            distance = 40f;
+        }
+
+        float left = safeSide;
+        float right = 1f - safeSide;
+        Vector2 rectCentre = new Vector2((left + right) * 0.5f, (safeBottom + safeTop) * 0.5f);
+
+        for (int i = 0; i < 12; i++)
+        {
+            camTransform.position = target - camTransform.forward * distance;
+
+            float minX = float.MaxValue;
+            float maxX = float.MinValue;
+            float minY = float.MaxValue;
+            float maxY = float.MinValue;
+
+            foreach (Vector3 point in points)
+            {
+                Vector3 view = cam.WorldToViewportPoint(point);
+                minX = Mathf.Min(minX, view.x);
+                maxX = Mathf.Max(maxX, view.x);
+                minY = Mathf.Min(minY, view.y);
+                maxY = Mathf.Max(maxY, view.y);
+            }
+
+            float fitX = (maxX - minX) / (right - left);
+            float fitY = (maxY - minY) / (safeTop - safeBottom);
+            distance *= Mathf.Max(fitX, fitY);
+
+            Vector2 boxCentre = new Vector2((minX + maxX) * 0.5f, (minY + maxY) * 0.5f);
+            Vector2 delta = rectCentre - boxCentre;
+
+            float halfHeight = distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float halfWidth = halfHeight * cam.aspect;
+
+            target -= camTransform.right * (delta.x * 2f * halfWidth)
+                + camTransform.up * (delta.y * 2f * halfHeight);
+        }
+
+        camTransform.position = target - camTransform.forward * distance;
+    }
+
+    List<Vector3> GetFramePoints()
+    {
+        List<Vector3> points = new List<Vector3>();
+
+        if (towersBuilt)
+        {
+            foreach (Bounds bounds in towerBounds)
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    points.Add(new Vector3(
+                        (i & 1) == 0 ? bounds.min.x : bounds.max.x,
+                        (i & 2) == 0 ? bounds.min.y : bounds.max.y,
+                        (i & 4) == 0 ? bounds.min.z : bounds.max.z
+                    ));
+                }
+            }
+        }
+        else
+        {
+            Vector3 origin = grid.transform.position;
+            float sizeX = grid.width * grid.cellSize;
+            float sizeZ = grid.height * grid.cellSize;
+
+            points.Add(new Vector3(origin.x - 1f, 0f, origin.z - 1f));
+            points.Add(new Vector3(origin.x + sizeX + 1f, 0f, origin.z - 1f));
+            points.Add(new Vector3(origin.x - 1f, 0f, origin.z + sizeZ + 1f));
+            points.Add(new Vector3(origin.x + sizeX + 1f, 0f, origin.z + sizeZ + 1f));
+        }
+
+        return points;
+    }
+
+    void PlaceFortress()
+    {
+        GameObject fortress = GameObject.Find(fortressName);
+
+        if (fortress == null)
+        {
+            return;
+        }
+
+        float centreX = (grid.fortressMin.x + grid.fortressMax.x + 1) * 0.5f * grid.cellSize;
+        float centreZ = (grid.fortressMin.y + grid.fortressMax.y + 1) * 0.5f * grid.cellSize;
+
+        fortress.transform.position = new Vector3(
+            grid.transform.position.x + centreX,
+            fortress.transform.position.y,
+            grid.transform.position.z + centreZ
+        );
     }
 
     void BuildGroundPlane()
