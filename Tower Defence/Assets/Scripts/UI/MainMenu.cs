@@ -44,6 +44,59 @@ public class MainMenu : MonoBehaviour
         ShowPanel(mainPanel);
     }
 
+    // capture the next keyboard key while a controls row is waiting for a rebind
+    void Update()
+    {
+        if (!isRebinding || Time.frameCount <= rebindStartFrame)
+        {
+            return;
+        }
+
+        if (controlsPanel == null || !controlsPanel.activeInHierarchy)
+        {
+            CancelRebind();
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            CancelRebind();
+            SetControlsStatus("Rebind cancelled.", new Color(0.85f, 0.85f, 0.9f));
+            return;
+        }
+
+        for (int i = 0; i < PlayerControls.AllKeyCodes.Length; i++)
+        {
+            KeyCode key = PlayerControls.AllKeyCodes[i];
+
+            if (!PlayerControls.IsBindableKey(key) || !Input.GetKeyDown(key))
+            {
+                continue;
+            }
+
+            string error;
+            ControlAction action = rebindAction;
+
+            if (PlayerControls.TrySetKey(action, key, out error))
+            {
+                isRebinding = false;
+                RefreshControlKeyLabels();
+                SetControlsStatus(
+                    PlayerControls.GetActionLabel(action) + " set to " + PlayerControls.GetKeyLabel(key) + ".",
+                    new Color(0.35f, 0.9f, 0.45f)
+                );
+            }
+            else
+            {
+                isRebinding = false;
+                RefreshControlKeyLabels();
+                SetControlsStatus(error, new Color(0.95f, 0.4f, 0.35f));
+            }
+
+            return;
+        }
+    }
+
     void BuildMainPanel()
     {
         CreateText(mainPanel.transform, "Wizard Tower Defence", 96, new Vector2(0f, 260f), Color.white);
