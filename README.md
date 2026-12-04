@@ -19,10 +19,16 @@ A 3D grid-based tower defence game developed in Unity and deployed to WebGL. Def
 | Input | Action |
 | :--- | :--- |
 | **Left Click** | Select a troop to inspect, place a troop on a valid grid tile, or click UI buttons. |
-| **Right Click** / **Escape** | Cancel troop placement or clear the current selection. |
+| **Right Click** | Cancel troop placement or clear the current selection. |
 | **Tab** | Open or close the Skill Tree window. |
-| **Escape** | Open the pause menu. |
-| **R** | Restart the game immediately. |
+| **Escape** | Open or close the pause menu. |
+| **Hold R** | Return to the main menu after holding for 1 second. |
+| **F** | Toggle game speed between 1x and 2x. |
+| **B** | Recruit a troop to the first empty reserve bench slot. |
+| **X** | Move the selected or hovered troop to the reserve bench. |
+| **Space** | Advance to the next cutscene slide. |
+
+All keyboard controls can be changed under **Settings > Controls** in the main menu. The in-game speed button under the wave timer also toggles 1x and 2x speed.
 
 ### Gameplay Guide
 
