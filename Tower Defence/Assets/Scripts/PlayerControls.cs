@@ -52,4 +52,54 @@ public static class PlayerControls
 
     private static bool isLoaded;
 
+    // load saved bindings once and fall back to defaults for missing or invalid keys
+    public static void EnsureLoaded()
+    {
+        if (isLoaded)
+        {
+            return;
+        }
+
+        isLoaded = true;
+
+        foreach (ControlAction action in AllActions)
+        {
+            int storedValue = PlayerPrefs.GetInt(GetPrefsKey(action), (int)defaultBindings[action]);
+            KeyCode storedKey = (KeyCode)storedValue;
+
+            if (!IsBindableKey(storedKey))
+            {
+                storedKey = defaultBindings[action];
+            }
+
+            bindings[action] = storedKey;
+        }
+    }
+
+    public static KeyCode GetKey(ControlAction action)
+    {
+        EnsureLoaded();
+        return bindings[action];
+    }
+
+    public static bool IsBindableKey(KeyCode key)
+    {
+        if (key == KeyCode.None)
+        {
+            return false;
+        }
+
+        // mouse buttons stay fixed to selection and cancellation
+        if (key >= KeyCode.Mouse0 && key <= KeyCode.Mouse6)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static string GetPrefsKey(ControlAction action)
+    {
+        return PrefsPrefix + action.ToString().ToLowerInvariant();
+    }
 }
