@@ -42,6 +42,7 @@ public class HUD : MonoBehaviour
 
     public Button speedButton; // button that switches between 1x and 2x speed
     public Text speedButtonText; // label on the speed toggle button
+    public Text returnHoldText; // feedback while the return key is held
 
     // set instance and reset time scale on awake
     void Awake()
@@ -191,6 +192,7 @@ public class HUD : MonoBehaviour
         }
 
         RefreshSpeedButton();
+        RefreshControlHints();
     }
 
     void OnSpeedButtonClicked()
@@ -219,6 +221,74 @@ public class HUD : MonoBehaviour
             speedButtonText.text = "Speed x1";
             speedButtonText.color = Color.white;
         }
+    }
+
+    // show how long the player has held the return key or clear it at zero
+    public void SetReturnHoldDisplay(float progress)
+    {
+        if (returnHoldText == null)
+        {
+            return;
+        }
+
+        if (progress <= 0f)
+        {
+            returnHoldText.text = "";
+            return;
+        }
+
+        float remaining = PlayerControls.HoldToReturnSeconds * (1f - Mathf.Clamp01(progress));
+        returnHoldText.text = "Keep holding "
+            + PlayerControls.GetKeyLabel(ControlAction.ReturnToMenu)
+            + " to return to menu ("
+            + remaining.ToString("0.0")
+            + "s)";
+    }
+
+    // keep pause and end-screen hints in sync with the saved bindings
+    void RefreshControlHints()
+    {
+        string pauseLabel = PlayerControls.GetKeyLabel(ControlAction.Pause);
+        string returnLabel = PlayerControls.GetKeyLabel(ControlAction.ReturnToMenu);
+
+        Text pauseHint = FindChildText(pausePanel, "Pause Hint Text");
+        if (pauseHint != null)
+        {
+            pauseHint.text = "Press "
+                + pauseLabel
+                + " to Resume   |   Hold "
+                + returnLabel
+                + " to return to menu";
+        }
+
+        string endHint = "Hold " + returnLabel + " to return to menu, or press " + pauseLabel + ".";
+        Text gameOverText = FindChildText(gameOverPanel, "Game Over Text");
+        if (gameOverText != null)
+        {
+            gameOverText.text = "GAME OVER\n\n\n    <size=24>" + endHint + "</size>";
+        }
+
+        Text victoryText = FindChildText(victoryPanel, "Victory Text");
+        if (victoryText != null)
+        {
+            victoryText.text = "VICTORY!\n\n\n    <size=24>" + endHint + "</size>";
+        }
+    }
+
+    Text FindChildText(GameObject root, string childName)
+    {
+        if (root == null)
+        {
+            return null;
+        }
+
+        Transform child = root.transform.Find(childName);
+        if (child == null)
+        {
+            return null;
+        }
+
+        return child.GetComponent<Text>();
     }
 
     // refresh token balance and clear timed messages
