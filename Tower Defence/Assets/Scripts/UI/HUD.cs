@@ -40,6 +40,9 @@ public class HUD : MonoBehaviour
     public int currentWave = 1; // current wave number
     public float waveTimer = 30f; // countdown timer for wave
 
+    public Button speedButton; // button that switches between 1x and 2x speed
+    public Text speedButtonText; // label on the speed toggle button
+
     // set instance and reset time scale on awake
     void Awake()
     {
@@ -181,6 +184,41 @@ public class HUD : MonoBehaviour
         UpdateTimerText();
         UpdateVeteranButtonState();
         UpdateBenchButtonState();
+
+        if (speedButton != null)
+        {
+            speedButton.onClick.AddListener(OnSpeedButtonClicked);
+        }
+
+        RefreshSpeedButton();
+    }
+
+    void OnSpeedButtonClicked()
+    {
+        if (GameManager.instance != null)
+        {
+            GameManager.instance.ToggleGameSpeed();
+        }
+    }
+
+    // update the speed button to show the selected multiplier
+    public void RefreshSpeedButton()
+    {
+        if (speedButtonText == null)
+        {
+            return;
+        }
+
+        if (GameManager.instance != null && GameManager.instance.IsDoubleSpeed)
+        {
+            speedButtonText.text = "Speed x2";
+            speedButtonText.color = new Color(1f, 0.85f, 0.35f);
+        }
+        else
+        {
+            speedButtonText.text = "Speed x1";
+            speedButtonText.color = Color.white;
+        }
     }
 
     // refresh token balance and clear timed messages
