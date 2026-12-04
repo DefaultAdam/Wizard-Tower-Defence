@@ -11,6 +11,8 @@ public class GameManager : MonoBehaviour
     public bool isPaused = false; // current pause state
     public float currentSpeed = 1f; // selected game speed, 1x or 2x
 
+    private float returnHoldTimer = 0f; // seconds the return key has been held
+
     public bool IsDoubleSpeed
     {
         get { return currentSpeed > 1.5f; }
@@ -56,15 +58,16 @@ public class GameManager : MonoBehaviour
     // handle pause speed and return key input
     void Update()
     {
-
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (IsGameEnded())
         {
-            TogglePause();
-        }
+            HandleReturnHold();
 
-        if (Input.GetKeyDown(KeyCode.R))
-        {
-            ReturnToMenu();
+            if (PlayerControls.IsDown(ControlAction.Pause))
+            {
+                ReturnToMenu();
+            }
+
+            return;
         }
 
         // the difficulty modal owns the pause until the player confirms it
@@ -81,6 +84,44 @@ public class GameManager : MonoBehaviour
         if (PlayerControls.IsDown(ControlAction.ToggleSpeed))
         {
             ToggleGameSpeed();
+        }
+
+        HandleReturnHold();
+    }
+
+    // return to the menu only after the bound key has been held long enough
+    void HandleReturnHold()
+    {
+        if (PlayerControls.IsHeld(ControlAction.ReturnToMenu))
+        {
+            returnHoldTimer += Time.unscaledDeltaTime;
+
+            if (returnHoldTimer >= PlayerControls.HoldToReturnSeconds)
+            {
+                returnHoldTimer = 0f;
+
+                if (HUD.instance != null)
+                {
+                    HUD.instance.SetReturnHoldDisplay(0f);
+                }
+
+                ReturnToMenu();
+                return;
+            }
+
+            if (HUD.instance != null)
+            {
+                HUD.instance.SetReturnHoldDisplay(returnHoldTimer / PlayerControls.HoldToReturnSeconds);
+            }
+        }
+        else if (returnHoldTimer > 0f)
+        {
+            returnHoldTimer = 0f;
+
+            if (HUD.instance != null)
+            {
+                HUD.instance.SetReturnHoldDisplay(0f);
+            }
         }
     }
 
