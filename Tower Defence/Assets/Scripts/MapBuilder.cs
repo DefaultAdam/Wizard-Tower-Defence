@@ -9,6 +9,13 @@ public class MapBuilder : MonoBehaviour
     public string oldMapName = "DungeonTiles";
     public string groundName = "Ground";
     public float groundMargin = 2f;
+    public float wallHeightRatio = 0.69f;
+    public float lowerWallShare = 0.82f;
+    public float wallThickness = 1f;
+    public int gateWidth = 7;
+    public float wallTowerOverlap = 0.4f;
+    public Color lowerWallColour = new Color(0.259f, 0.255f, 0.255f, 1f);
+    public Color upperWallColour = new Color(0.11f, 0.11f, 0.11f, 1f);
 
     private GameObject oldMap;
     private GameObject templateHolder;
@@ -17,6 +24,11 @@ public class MapBuilder : MonoBehaviour
     private GameObject wallTemplate;
     private GameObject towerTemplate;
     private GameObject mapRoot;
+    private Material lowerMaterial;
+    private Material upperMaterial;
+    private float wallHeight;
+    private Bounds[] towerBounds = new Bounds[4];
+    private bool towersBuilt;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void CreateOnSceneLoad()
@@ -160,37 +172,190 @@ public class MapBuilder : MonoBehaviour
 
     void BuildWalls()
     {
-        if (wallTemplate == null)
+        float towerHeight = BuildTowers();
+        wallHeight = towerHeight * wallHeightRatio;
+        CreateWallMaterials();
+
+        HashSet<Vector2Int> gates = GetGapCells();
+        float overlap = wallTowerOverlap;
+
+        float noMin = float.NegativeInfinity;
+        float noMax = float.PositiveInfinity;
+
+        BuildSide(true, -1, grid.width, gates,
+            towersBuilt ? towerBounds[0].max.x - overlap : noMin,
+            towersBuilt ? towerBounds[1].min.x + overlap : noMax);
+        BuildSide(true, grid.height, grid.width, gates,
+            towersBuilt ? towerBounds[2].max.x - overlap : noMin,
+            towersBuilt ? towerBounds[3].min.x + overlap : noMax);
+        BuildSide(false, -1, grid.height, gates,
+            towersBuilt ? towerBounds[0].max.z - overlap : noMin,
+            towersBuilt ? towerBounds[2].min.z + overlap : noMax);
+        BuildSide(false, grid.width, grid.height, gates,
+            towersBuilt ? towerBounds[1].max.z - overlap : noMin,
+            towersBuilt ? towerBounds[3].min.z + overlap : noMax);
+    }
+
+    float BuildTowers()
+    {
+        towersBuilt = false;
+
+        if (towerTemplate == null)
+        {
+            return 3f;
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            int x = (i % 2 == 0) ? -1 : grid.width;
+            int y = (i < 2) ? -1 : grid.height;
+
+            GameObject tower = Place(towerTemplate, new Vector2Int(x, y));
+            towerBounds[i] = MeasureBounds(tower);
+        }
+
+        towersBuilt = true;
+
+        float height = towerBounds[0].max.y;
+        return height > 0f ? height : 3f;
+    }
+
+    Bounds MeasureBounds(GameObject target)
+    {
+        Bounds bounds = new Bounds(target.transform.position, Vector3.zero);
+
+        foreach (Renderer renderer in target.GetComponentsInChildren<Renderer>())
+        {
+            if (renderer is ParticleSystemRenderer)
+            {
+                continue;
+            }
+
+            bounds.Encapsulate(renderer.bounds);
+        }
+
+        return bounds;
+    }
+
+    void CreateWallMaterials()
+    {
+        if (lowerMaterial != null)
+        {
+            Destroy(lowerMaterial);
+        }
+
+        if (upperMaterial != null)
+        {
+            Destroy(upperMaterial);
+        }
+
+        Material source = null;
+
+        if (wallTemplate != null)
+        {
+            Renderer renderer = wallTemplate.GetComponentInChildren<Renderer>(true);
+
+            if (renderer != null)
+            {
+                source = renderer.sharedMaterial;
+            }
+        }
+
+        if (source == null)
+        {
+            source = new Material(Shader.Find("Standard"));
+        }
+
+        lowerMaterial = new Material(source);
+        lowerMaterial.color = lowerWallColour;
+
+        upperMaterial = new Material(source);
+        upperMaterial.color = upperWallColour;
+    }
+
+    void BuildSide(bool alongX, int fixedIndex, int length, HashSet<Vector2Int> gates, float minLimit, float maxLimit)
+    {
+        int runStart = -1;
+
+        for (int i = 0; i <= length; i++)
+        {
+            bool open = i == length || IsGate(alongX, fixedIndex, i, gates);
+
+            if (!open && runStart < 0)
+            {
+                runStart = i;
+            }
+            else if (open && runStart >= 0)
+            {
+                CreateWallRun(alongX, fixedIndex, runStart, i - 1, minLimit, maxLimit);
+                runStart = -1;
+            }
+        }
+    }
+
+    bool IsGate(bool alongX, int fixedIndex, int index, HashSet<Vector2Int> gates)
+    {
+        int half = gateWidth / 2;
+
+        foreach (Vector2Int gate in gates)
+        {
+            if (alongX && gate.y == fixedIndex && Mathf.Abs(gate.x - index) <= half)
+            {
+                return true;
+            }
+
+            if (!alongX && gate.x == fixedIndex && Mathf.Abs(gate.y - index) <= half)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    void CreateWallRun(bool alongX, int fixedIndex, int first, int last, float minLimit, float maxLimit)
+    {
+        float cell = grid.cellSize;
+        Vector3 origin = grid.transform.position;
+        float offset = alongX ? origin.x : origin.z;
+
+        float start = Mathf.Max(offset + first * cell, minLimit);
+        float end = Mathf.Min(offset + (last + 1) * cell, maxLimit);
+
+        if (end <= start)
         {
             return;
         }
 
-        HashSet<Vector2Int> gaps = GetGapCells();
+        float runLength = end - start;
+        float along = (start + end) * 0.5f - offset;
+        float across = (fixedIndex + 0.5f) * cell;
 
-        for (int x = -1; x <= grid.width; x++)
-        {
-            for (int y = -1; y <= grid.height; y++)
-            {
-                bool onRing = x == -1 || x == grid.width || y == -1 || y == grid.height;
+        float lowerHeight = wallHeight * lowerWallShare;
+        float upperHeight = wallHeight - lowerHeight;
 
-                if (!onRing)
-                {
-                    continue;
-                }
+        Vector3 centre = alongX
+            ? new Vector3(origin.x + along, 0f, origin.z + across)
+            : new Vector3(origin.x + across, 0f, origin.z + along);
 
-                Vector2Int cell = new Vector2Int(x, y);
-                bool corner = (x == -1 || x == grid.width) && (y == -1 || y == grid.height);
+        Vector3 size = alongX
+            ? new Vector3(runLength, 1f, wallThickness)
+            : new Vector3(wallThickness, 1f, runLength);
 
-                if (corner && towerTemplate != null)
-                {
-                    Place(towerTemplate, cell);
-                }
-                else if (!gaps.Contains(cell))
-                {
-                    Place(wallTemplate, cell);
-                }
-            }
-        }
+        CreateWallBlock(centre, size, 0f, lowerHeight, lowerMaterial);
+        CreateWallBlock(centre, size, lowerHeight, upperHeight, upperMaterial);
+    }
+
+    void CreateWallBlock(Vector3 centre, Vector3 size, float bottom, float height, Material material)
+    {
+        GameObject block = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Destroy(block.GetComponent<Collider>());
+
+        block.name = "Wall";
+        block.transform.SetParent(mapRoot.transform, false);
+        block.transform.position = new Vector3(centre.x, bottom + height * 0.5f, centre.z);
+        block.transform.localScale = new Vector3(size.x, height, size.z);
+        block.GetComponent<MeshRenderer>().sharedMaterial = material;
     }
 
     HashSet<Vector2Int> GetGapCells()
@@ -229,11 +394,11 @@ public class MapBuilder : MonoBehaviour
         return gaps;
     }
 
-    void Place(GameObject template, Vector2Int cell)
+    GameObject Place(GameObject template, Vector2Int cell)
     {
         Vector3 position = grid.GetCellCenter(cell);
         position.y = template.transform.localPosition.y;
 
-        Instantiate(template, position, template.transform.rotation, mapRoot.transform);
+        return Instantiate(template, position, template.transform.rotation, mapRoot.transform);
     }
 }
