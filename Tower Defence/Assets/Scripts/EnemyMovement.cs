@@ -175,6 +175,12 @@ public class EnemyMovement : MonoBehaviour
     // magic bubble - freezes the enemy like Pause but also lifts it up into the air
     public void Bubble(float duration, Material bubbleMaterial)
     {
+        Enemy enemy = GetComponent<Enemy>();
+        if (enemy != null && enemy.enemyType == EnemyType.Disrupt)
+        {
+            return;
+        }
+
         // bubble only just popped, let it walk for a bit so it cant be frozen forever
         if (bubbleImmunityTimer > 0f)
         {
