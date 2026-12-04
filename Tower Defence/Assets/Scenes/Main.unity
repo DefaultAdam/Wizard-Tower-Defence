@@ -42749,6 +42749,54 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 349701556}
   m_Mesh: {fileID: 4300000, guid: 3141cea43c2a8484c8683d2d65a5d8d8, type: 3}
+--- !u!1 &350262678
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 350262680}
+  - component: {fileID: 350262679}
+  m_Layer: 0
+  m_Name: MapBuilder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &350262679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350262678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414e9001bfe74e13844d492245b9f261, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  grid: {fileID: 0}
+  oldMapName: DungeonTiles
+  groundName: Ground
+  groundMargin: 2
+--- !u!4 &350262680
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350262678}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &353397687
 GameObject:
   m_ObjectHideFlags: 0
@@ -162046,28 +162094,8 @@ MonoBehaviour:
   width: 50
   height: 30
   cellSize: 1
-  groundPrefab: {fileID: 7200000001, guid: eecec26c1490435ab528b7888257c8f5, type: 3}
-  pathPrefab: {fileID: 7100000001, guid: c4e33c39c3f2481c91e7685ea6a316d6, type: 3}
-  wallPrefab: {fileID: 7300000001, guid: d71a8f902b4e47c1a892b51829e1fa3c, type: 3}
-  statuePrefab: {fileID: 1206531086496142, guid: 6510b78b29817ba419712695865372be, type: 3}
-  towerPrefab: {fileID: 1165677554279904, guid: c428cce7819544e43825d891347548d3, type: 3}
-  brazierRedPrefab: {fileID: 1610183233969500, guid: d793708be4ee5be40af341a5bdfc90dd, type: 3}
-  brazierBluePrefab: {fileID: 1079885740016328, guid: a5a9ac49e2becd846ba2051cd984b584, type: 3}
-  bannerRedPrefab: {fileID: 1007846211348414, guid: 429669ea6f874eb43bbf97470c68fb12, type: 3}
-  bannerBluePrefab: {fileID: 1129451373460424, guid: 4b403a38653c14e42bf3b31c0b7af879, type: 3}
-  chestPrefab: {fileID: 1187364981333086, guid: a503d6f3d2ee47148a09639f019b31c5, type: 3}
-  barrelPrefab: {fileID: 1074854292403814, guid: c768072ffa1531945b297d97ec55f771, type: 3}
-  skullPrefab: {fileID: 1796391064301074, guid: 07428cfeb07f41144b70e1d7145d2ad3, type: 3}
-  gratePrefab: {fileID: 1656729707787810, guid: 8a61b0f9c401a88499c56369f7d4b194, type: 3}
-  slimePrefab: {fileID: 1737554684628120, guid: d57e280f4c590714887f370307920c53, type: 3}
-  spikePrefab: {fileID: 1231184306242416, guid: cdf0efc2fc33b6f4588aeb36dfc0dfb8, type: 3}
-  cagePrefab: {fileID: 1132410015256230, guid: 3bfc6ea068c5de043b3245865ec6ed69, type: 3}
-  pillarRedPrefab: {fileID: 1649872482601046, guid: c88ac593385d6cd4999b920f228a573f, type: 3}
-  pillarBluePrefab: {fileID: 1026757481644544, guid: a6203d28eee940e46805d17adbb401e2, type: 3}
-  spikeTrapPrefab: {fileID: 1008216086136584, guid: b58fdf950bf832348af4bfaa2fd9f743, type: 3}
-  bladeTrapPrefab: {fileID: 1863951177994420, guid: 56ba4d3d8b4cefa43b3711410ea1ecd0, type: 3}
-  coinPrefab: {fileID: 1923153190385852, guid: de24e9dac65bddc40bc8f81e2245a72c, type: 3}
-  slimeSparklesPrefab: {fileID: 1987422295981978, guid: e10f1ca0e38945f4f8cce4749e44d28d, type: 3}
+  pathMaterial: {fileID: 0}
+  groundMaterial: {fileID: 0}
   fortressMin: {x: 23, y: 13}
   fortressMax: {x: 26, y: 16}
 --- !u!1 &1300867288
@@ -268681,23 +268709,25 @@ MonoBehaviour:
   juggernautPrefab: {fileID: 5192837461092837401, guid: 9d9e5db0bc274ff09ffce3035de86413, type: 3}
   sprintStartWave: 3
   juggernautStartWave: 5
+  healthScalingStartWave: 3
   grid: {fileID: 1300000003}
   timeBetweenWaves: 3
   spawnInterval: 0.4
-  enemiesPerWave: 9
-  currentWave: 0
   spawnRateIncrease: 0.05
   minimumSpawnInterval: 0.15
-  groupSize: 1
+  enemiesPerWave: 9
   baseEnemyBonus: 2
   roundFiveEnemyBonus: 3
   roundTenEnemyBonus: 4
   roundFifteenEnemyBonus: 5
+  currentWave: 0
+  groupSize: 1
   enemyBaseHealth: 100
   levelZeroHealthBonus: 10
   levelOneHealthBonus: 20
   levelTwoHealthBonus: 30
   levelThreeHealthBonus: 50
+  isWaveInProgress: 0
 --- !u!1 &2000263806
 GameObject:
   m_ObjectHideFlags: 0
@@ -292278,6 +292308,10 @@ MonoBehaviour:
   maxTowerLimit: 25
   placedTowers: 0
   isPlacing: 0
+  isSelectingFusion: 0
+  isPlacingFusion: 0
+  isBenchDragging: 0
+  deployingSlotIndex: -1
 --- !u!1001 &6839535679635656835
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -292398,3 +292432,4 @@ SceneRoots:
   - {fileID: 4100000002}
   - {fileID: 6839535679635656835}
   - {fileID: 1200000001}
+  - {fileID: 350262680}
