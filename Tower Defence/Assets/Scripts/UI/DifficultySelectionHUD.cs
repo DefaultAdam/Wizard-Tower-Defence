@@ -335,6 +335,11 @@ public class DifficultySelectionHUD : MonoBehaviour
             grid.SetDimensions(preset.width, preset.height);
         }
 
+        if (MapBuilder.instance != null)
+        {
+            MapBuilder.instance.Build();
+        }
+
         // clip environment tiles to fit chosen grid dimensions
         GameObject dungeonTiles = GameObject.Find("DungeonTiles");
         if (dungeonTiles != null && grid != null)
