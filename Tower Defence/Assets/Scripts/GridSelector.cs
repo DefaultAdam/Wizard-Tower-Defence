@@ -116,7 +116,7 @@ public class GridSelector : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.X))
+        if (PlayerControls.IsDown(ControlAction.BenchTower))
         {
             Tower target = selectedTower != null ? selectedTower : hoveredTower;
             if (target != null)
@@ -125,7 +125,7 @@ public class GridSelector : MonoBehaviour
             }
         }
 
-        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetMouseButtonDown(1))
         {
             CancelPlacement();
             ClearSelection();

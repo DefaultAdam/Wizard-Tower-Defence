@@ -10,7 +10,6 @@ public class ReserveBenchUI : MonoBehaviour
     public GameObject menuPanel; // bottom dock panel
     public RectTransform panelRect; // rect transform for bottom dock
     public Text headerText; // text display for dock title and passive sp bonus
-    public KeyCode toggleKey = KeyCode.B; // hotkey for quick recruitment
     public bool isOpen = true; // persistent dock is always open
 
     public Image[] slotCardImages = new Image[5]; // background card image for each slot
@@ -68,15 +67,15 @@ public class ReserveBenchUI : MonoBehaviour
     // check keyboard input each frame
     void Update()
     {
-        if (Input.GetKeyDown(toggleKey))
+        if (PlayerControls.IsDown(ControlAction.QuickRecruit))
         {
-            // b hotkey recruits to first empty slot if affordable
+            // bound recruit hotkey fills the first empty slot if affordable
             if (ReserveBench.instance != null && ReserveBench.instance.CanRecruitToBench())
             {
                 ReserveBench.instance.RecruitToBench();
             }
         }
-        else if (Input.GetKeyDown(KeyCode.Escape) && isSelectingFusion)
+        else if (PlayerControls.IsDown(ControlAction.Pause) && isSelectingFusion)
         {
             CancelFusionSelection();
         }
