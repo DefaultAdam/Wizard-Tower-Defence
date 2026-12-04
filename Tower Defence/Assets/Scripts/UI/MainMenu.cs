@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -12,7 +13,14 @@ public class MainMenu : MonoBehaviour
     private Font font;
     private GameObject mainPanel;
     private GameObject settingsPanel;
+    private GameObject controlsPanel;
     private GameObject creditsPanel;
+    private Text controlsStatusText;
+    private readonly Dictionary<ControlAction, Text> controlKeyTexts =
+        new Dictionary<ControlAction, Text>();
+    private bool isRebinding;
+    private ControlAction rebindAction;
+    private int rebindStartFrame;
 
     void Awake()
     {
@@ -25,6 +33,7 @@ public class MainMenu : MonoBehaviour
 
         mainPanel = CreatePanel(canvas, "MainPanel");
         settingsPanel = CreatePanel(canvas, "SettingsPanel");
+        controlsPanel = CreatePanel(canvas, "ControlsPanel");
         creditsPanel = CreatePanel(canvas, "CreditsPanel");
 
         BuildMainPanel();
