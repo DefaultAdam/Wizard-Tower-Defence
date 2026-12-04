@@ -122,6 +122,17 @@ public class EnemyMovement : MonoBehaviour
             // hit the wall while its waiting, every enemy stuck here adds damage so groups break it faster
             // once it breaks GetWallAt comes back null and it carries on walking
             blockingWall.TakeDamage(wallDamagePerSecond * Time.deltaTime);
+
+            Enemy enemy = GetComponent<Enemy>();
+            if (enemy != null && enemy.enemyType == EnemyType.Disrupt)
+            {
+                Health enemyHealth = GetComponent<Health>();
+                if (enemyHealth != null)
+                {
+                    enemyHealth.TakeDamage(20f * Time.deltaTime);
+                }
+            }
+
             return;
         }
 
