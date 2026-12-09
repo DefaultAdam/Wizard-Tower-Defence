@@ -6,6 +6,7 @@ public class EnemyFeedback : MonoBehaviour
     private const float flashTime = 0.08f; // how long the white hit flash lasts
     private const float punchTime = 0.1f; // how long the scale punch lasts
     private const float punchScale = 0.1f; // how much bigger a hit makes the enemy
+    private const float damageNumberInterval = 0.2f; // rate limit for damage numbers
     private const float barLift = 1f; // how high the bar floats above the enemy
     private const float barCameraOffset = 0.12f; // pulls the bar toward the camera so it never clips
 
@@ -19,6 +20,8 @@ public class EnemyFeedback : MonoBehaviour
 
     private float flashTimer;
     private float punchTimer;
+    private float pendingDamage;
+    private float damageNumberTimer;
 
     private GameObject barRoot;
     private Transform barFill;
@@ -58,7 +61,7 @@ public class EnemyFeedback : MonoBehaviour
         }
     }
 
-    // any hit flashes and punches the enemy
+    // any hit flashes and punches the enemy and queues a damage number
     private void OnDamaged()
     {
         if (health == null)
@@ -69,6 +72,13 @@ public class EnemyFeedback : MonoBehaviour
         flashTimer = flashTime;
         punchTimer = punchTime;
         ApplyFlash();
+
+        pendingDamage += health.lastDamage;
+
+        if (damageNumberTimer <= 0f)
+        {
+            FlushDamageNumber();
+        }
     }
 
     void Update()
@@ -94,7 +104,36 @@ public class EnemyFeedback : MonoBehaviour
             transform.localScale = baseScale;
         }
 
+        if (damageNumberTimer > 0f)
+        {
+            damageNumberTimer -= Time.deltaTime;
+
+            if (damageNumberTimer <= 0f && pendingDamage > 0f)
+            {
+                FlushDamageNumber();
+            }
+        }
+
         UpdateHealthBar();
+    }
+
+    // shows the damage number in red and bigger on a killing blow
+    private void FlushDamageNumber()
+    {
+        float damage = pendingDamage;
+        pendingDamage = 0f;
+        damageNumberTimer = damageNumberInterval;
+
+        if (damage <= 0f)
+        {
+            return;
+        }
+
+        bool lethal = health != null && health.currentHealth <= 0f;
+        Color colour = lethal ? new Color(1f, 0.3f, 0.2f) : new Color(1f, 0.42f, 0.32f);
+        string message = Mathf.RoundToInt(damage).ToString();
+
+        FloatingText.SpawnWorld(transform.position + Vector3.up * barLift, message, colour, lethal ? 1.1f : 0.85f);
     }
 
     private void ApplyFlash()
