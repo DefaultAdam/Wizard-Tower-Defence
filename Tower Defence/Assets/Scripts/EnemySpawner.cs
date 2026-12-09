@@ -191,6 +191,8 @@ public class EnemySpawner : MonoBehaviour
             HUD.instance.SetWave(currentWave);
         }
 
+        WaveBanner.ShowWave(currentWave, totalEnemies);
+
         if (currentWave > 1 && currentWave % 2 == 0)
         {
             groupSize++;

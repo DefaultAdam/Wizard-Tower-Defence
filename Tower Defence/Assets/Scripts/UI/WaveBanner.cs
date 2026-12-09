@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// shows the wave start banners from the scene
+// shows the wave start banner from the scene
 public class WaveBanner : MonoBehaviour
 {
     public static WaveBanner instance; // scene banner reference
@@ -27,6 +27,17 @@ public class WaveBanner : MonoBehaviour
         }
 
         enabled = false;
+    }
+
+    // announce the start of a wave
+    public static void ShowWave(int wave, int enemyCount)
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        instance.Play("WAVE " + wave, enemyCount + " enemies incoming", new Color(1f, 0.8f, 0.25f));
     }
 
     private void Play(string title, string subtitle, Color colour)
