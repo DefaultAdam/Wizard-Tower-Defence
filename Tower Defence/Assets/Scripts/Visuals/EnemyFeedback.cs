@@ -1,14 +1,20 @@
 using UnityEngine;
 
-// per enemy feedback with a small health bar above the enemy
+// per enemy feedback with hit flash and a small health bar above the enemy
 public class EnemyFeedback : MonoBehaviour
 {
+    private const float flashTime = 0.08f; // how long the white hit flash lasts
     private const float barLift = 1f; // how high the bar floats above the enemy
     private const float barCameraOffset = 0.12f; // pulls the bar toward the camera so it never clips
 
     public GameObject healthBarPrefab; // bar prefab copied for each enemy
 
     private Health health;
+    private Renderer[] renderers;
+    private MaterialPropertyBlock propertyBlock;
+    private Color enemyColour = Color.white;
+
+    private float flashTimer;
 
     private GameObject barRoot;
     private Transform barFill;
@@ -18,25 +24,116 @@ public class EnemyFeedback : MonoBehaviour
     void Awake()
     {
         health = GetComponent<Health>();
+        renderers = GetComponentsInChildren<Renderer>();
+        propertyBlock = new MaterialPropertyBlock();
+        CacheEnemyColour();
         MakeHealthBar();
     }
 
     void Start()
     {
+        if (health != null && health.onDamaged != null)
+        {
+            health.onDamaged.AddListener(OnDamaged);
+        }
+
         UpdateHealthBar();
     }
 
     void OnDestroy()
     {
+        if (health != null && health.onDamaged != null)
+        {
+            health.onDamaged.RemoveListener(OnDamaged);
+        }
+
         if (barRoot != null)
         {
             Destroy(barRoot);
         }
     }
 
+    // any hit flashes and punches the enemy
+    private void OnDamaged()
+    {
+        if (health == null)
+        {
+            return;
+        }
+
+        flashTimer = flashTime;
+        ApplyFlash();
+    }
+
     void Update()
     {
+        if (flashTimer > 0f)
+        {
+            flashTimer -= Time.deltaTime;
+
+            if (flashTimer <= 0f)
+            {
+                ClearFlash();
+            }
+        }
+
         UpdateHealthBar();
+    }
+
+    private void ApplyFlash()
+    {
+        if (renderers == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] == null)
+            {
+                continue;
+            }
+
+            // only brighten part way so the hit reads without washing the enemy out
+            propertyBlock.Clear();
+            propertyBlock.SetColor("_Color", Color.Lerp(enemyColour, Color.white, 0.55f));
+            renderers[i].SetPropertyBlock(propertyBlock);
+        }
+    }
+
+    private void ClearFlash()
+    {
+        if (renderers == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (renderers[i] == null)
+            {
+                continue;
+            }
+
+            propertyBlock.Clear();
+            renderers[i].SetPropertyBlock(propertyBlock);
+        }
+    }
+
+    // take the death burst colour from the enemy material
+    private void CacheEnemyColour()
+    {
+        if (renderers != null)
+        {
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null && renderers[i].sharedMaterial != null)
+                {
+                    enemyColour = renderers[i].sharedMaterial.color;
+                    return;
+                }
+            }
+        }
     }
 
     // copy the health bar prefab and keep its fill part for updates
