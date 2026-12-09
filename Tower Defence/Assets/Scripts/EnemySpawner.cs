@@ -38,6 +38,8 @@ public class EnemySpawner : MonoBehaviour
     private float spawnTimer = 0f; // countdown timer to next enemy spawn
     private int enemiesLeftToSpawn = 0; // remaining enemies to spawn in wave
     private int currentPathIndex = 0; // current path index to spawn on
+    private float enemyCountTimer = 0f; // refresh timer for the alive enemy count
+    private int aliveEnemyCount = 0; // enemies still on the board this wave
 
     public bool isWaveInProgress = false; // check if wave is actively running
     private float currentEnemyHealth = 100f; // total health assigned to spawned enemies
@@ -92,7 +94,16 @@ public class EnemySpawner : MonoBehaviour
 
             if (HUD.instance != null)
             {
-                HUD.instance.SetWaveInProgress();
+                // refresh the alive count a few times a second so the hud can show how many are left
+                enemyCountTimer -= Time.deltaTime;
+
+                if (enemyCountTimer <= 0f)
+                {
+                    enemyCountTimer = 0.25f;
+                    aliveEnemyCount = GameObject.FindGameObjectsWithTag("Enemy").Length;
+                }
+
+                HUD.instance.SetWaveInProgress(enemiesLeftToSpawn + aliveEnemyCount);
             }
 
             if (enemiesLeftToSpawn <= 0 && GameObject.FindWithTag("Enemy") == null)
