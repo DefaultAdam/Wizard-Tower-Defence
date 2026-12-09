@@ -11,6 +11,8 @@ public class FloatingText : MonoBehaviour
     private Text text;
     private RectTransform rect;
     private Vector3 worldAnchor;
+    private Vector2 screenAnchor;
+    private bool useWorldAnchor;
     private float timer;
     private Color colour;
     private float sizeMultiplier = 1f;
@@ -31,6 +33,27 @@ public class FloatingText : MonoBehaviour
         }
 
         popup.worldAnchor = position;
+        popup.useWorldAnchor = true;
+        popup.Setup(message, colour, sizeMultiplier);
+    }
+
+    // spawn text at a fixed screen point
+    public static void SpawnScreen(Vector2 position, string message, Color colour, float sizeMultiplier = 1f)
+    {
+        if (FloatingTextPool.instance == null)
+        {
+            return;
+        }
+
+        FloatingText popup = FloatingTextPool.instance.GetPopup();
+
+        if (popup == null)
+        {
+            return;
+        }
+
+        popup.screenAnchor = position;
+        popup.useWorldAnchor = false;
         popup.Setup(message, colour, sizeMultiplier);
     }
 
@@ -84,11 +107,16 @@ public class FloatingText : MonoBehaviour
     // current screen point of the popup anchor
     private Vector2 GetScreenAnchor()
     {
+        if (!useWorldAnchor)
+        {
+            return screenAnchor;
+        }
+
         Camera mainCamera = Camera.main;
 
         if (mainCamera == null)
         {
-            return Vector2.zero;
+            return screenAnchor;
         }
 
         Vector3 screenPoint = mainCamera.WorldToScreenPoint(worldAnchor);
