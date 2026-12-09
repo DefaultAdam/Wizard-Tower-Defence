@@ -304,3 +304,29 @@ Enemy health increases from **Round 3**, and then steadily gains difficulty:
   * **Easy:** Compact (`40x24`), Standard (`50x30`), Spacious (`60x36`).
   * **Medium:** Small (`45x26`), Default (`50x30`), Expansive (`55x34`).
   * **Hard:** Cramped (`38x22`), Grand (`50x30`), Colossal (`65x40`).
+
+---
+
+## 10. Visual Feedback
+
+The visual feedback is in `Main.unity` under `Visual Feedback`. Health bars and floating popups are prefab copies, so they can be adjusted in the inspector.
+
+### A. Enemies
+* Every hit flashes the enemy white and punches its scale briefly.
+* A small billboard health bar appears above an enemy after its first hit and turns green, then yellow, then red.
+* Damage numbers come from the hit point. They are summed/limited per enemy so chip damage does not spam the screen.
+* When killed a bigger red number, and the SP reward is shown.
+
+### B. Waves and Timer
+* A centred pop up announces each wave with its enemy count and shows each cleared wave.
+* The wave timer turns yellow at 3 seconds and turns red with a pulse at 1.5 seconds.
+* During a wave, the timer line shows how many enemies are left.
+
+### C. Skill Points
+* Gaining SP pulses the SP text and slider green and shows a floating `+N SP` popup.
+* Spending SP pulses them red. The `-N SP` popup appears where the action happened.
+* The milestone line flashes when the fortress crosses into a new milestone.
+* Skill tree nodes glow green when they become affordable, and a rejected unlock flashes red.
+
+### D. Fortress Breach
+* An enemy that reaches the fortress triggers a red screen flash, a short camera shake and a `-N SP` popup.
