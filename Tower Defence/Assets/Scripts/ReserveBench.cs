@@ -276,7 +276,7 @@ public class ReserveBench : MonoBehaviour
         if (HUD.instance != null)
         {
             HUD.instance.DeductSP(recruitCost);
-            HUD.instance.ShowDeduction(recruitCost);
+            FloatingText.SpawnScreen(Input.mousePosition, "-" + recruitCost + " SP", new Color(1f, 0.35f, 0.3f), 1.1f);
         }
 
         slots[slotIndex] = new BenchUnit { occupied = true };
@@ -421,7 +421,8 @@ public class ReserveBench : MonoBehaviour
 
             if (HUD.instance != null)
             {
-                HUD.instance.AddSP(passiveSP);
+                // the bonus line already shows this gain so skip the duplicate popup
+                HUD.instance.AddSP(passiveSP, false);
                 HUD.instance.ShowPassiveSPBonus(passiveSP);
             }
         }
