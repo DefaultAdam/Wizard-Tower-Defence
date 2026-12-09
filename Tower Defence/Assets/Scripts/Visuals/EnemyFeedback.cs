@@ -4,6 +4,8 @@ using UnityEngine;
 public class EnemyFeedback : MonoBehaviour
 {
     private const float flashTime = 0.08f; // how long the white hit flash lasts
+    private const float punchTime = 0.1f; // how long the scale punch lasts
+    private const float punchScale = 0.1f; // how much bigger a hit makes the enemy
     private const float barLift = 1f; // how high the bar floats above the enemy
     private const float barCameraOffset = 0.12f; // pulls the bar toward the camera so it never clips
 
@@ -12,9 +14,11 @@ public class EnemyFeedback : MonoBehaviour
     private Health health;
     private Renderer[] renderers;
     private MaterialPropertyBlock propertyBlock;
+    private Vector3 baseScale;
     private Color enemyColour = Color.white;
 
     private float flashTimer;
+    private float punchTimer;
 
     private GameObject barRoot;
     private Transform barFill;
@@ -26,6 +30,7 @@ public class EnemyFeedback : MonoBehaviour
         health = GetComponent<Health>();
         renderers = GetComponentsInChildren<Renderer>();
         propertyBlock = new MaterialPropertyBlock();
+        baseScale = transform.localScale;
         CacheEnemyColour();
         MakeHealthBar();
     }
@@ -62,6 +67,7 @@ public class EnemyFeedback : MonoBehaviour
         }
 
         flashTimer = flashTime;
+        punchTimer = punchTime;
         ApplyFlash();
     }
 
@@ -75,6 +81,17 @@ public class EnemyFeedback : MonoBehaviour
             {
                 ClearFlash();
             }
+        }
+
+        if (punchTimer > 0f)
+        {
+            punchTimer -= Time.deltaTime;
+            float strength = Mathf.Clamp01(punchTimer / punchTime);
+            transform.localScale = baseScale * (1f + punchScale * strength);
+        }
+        else if (transform.localScale != baseScale)
+        {
+            transform.localScale = baseScale;
         }
 
         UpdateHealthBar();
