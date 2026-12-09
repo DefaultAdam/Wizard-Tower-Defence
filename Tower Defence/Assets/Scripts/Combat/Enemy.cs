@@ -24,6 +24,7 @@ public class Enemy : MonoBehaviour
     public float distanceTravelled = 0f; // distance travelled along path
 
     private Health health; // reference to health component
+    private EnemyFeedback feedback; // hit and death visuals for this enemy
     private Vector3 lastPosition; // previous position to calculate distance travelled
 
     // setup starting values and listen for death on start
@@ -31,6 +32,9 @@ public class Enemy : MonoBehaviour
     {
         lastPosition = transform.position;
         health = GetComponent<Health>();
+
+        // every enemy gets hit flash health bar and death burst from its prefab
+        feedback = GetComponent<EnemyFeedback>();
 
         if (health != null)
         {
@@ -49,9 +53,12 @@ public class Enemy : MonoBehaviour
     // reward sp and dispatch kill event when enemy dies
     void OnDeath()
     {
+        // keep the reward clear of the damage numbers below it
+        FloatingText.SpawnWorld(transform.position + Vector3.up * 2.8f, "+" + spReward + " SP", new Color(0.3f, 0.95f, 0.4f), 1.1f);
+
         if (HUD.instance != null)
         {
-            HUD.instance.AddSP(spReward);
+            HUD.instance.AddSP(spReward, false);
         }
 
         if (ReserveBench.instance != null)
