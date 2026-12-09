@@ -53,6 +53,19 @@ public class Enemy : MonoBehaviour
     // reward sp and dispatch kill event when enemy dies
     void OnDeath()
     {
+        // stop walking so it stays where it fell while the death burst plays
+        EnemyMovement movement = GetComponent<EnemyMovement>();
+
+        if (movement != null)
+        {
+            movement.enabled = false;
+        }
+
+        if (feedback != null)
+        {
+            feedback.PlayDeath();
+        }
+
         // keep the reward clear of the damage numbers below it
         FloatingText.SpawnWorld(transform.position + Vector3.up * 2.8f, "+" + spReward + " SP", new Color(0.3f, 0.95f, 0.4f), 1.1f);
 

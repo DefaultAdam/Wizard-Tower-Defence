@@ -1,12 +1,13 @@
 using UnityEngine;
 
-// per enemy feedback with hit flash and a small health bar above the enemy
+// per enemy feedback with hit flash health bar damage numbers and death animation
 public class EnemyFeedback : MonoBehaviour
 {
     private const float flashTime = 0.08f; // how long the white hit flash lasts
     private const float punchTime = 0.1f; // how long the scale punch lasts
     private const float punchScale = 0.1f; // how much bigger a hit makes the enemy
     private const float damageNumberInterval = 0.2f; // rate limit for damage numbers
+    private const float deathTime = 0.35f; // how long the shrink and sink takes
     private const float barLift = 1f; // how high the bar floats above the enemy
     private const float barCameraOffset = 0.12f; // pulls the bar toward the camera so it never clips
 
@@ -22,6 +23,8 @@ public class EnemyFeedback : MonoBehaviour
     private float punchTimer;
     private float pendingDamage;
     private float damageNumberTimer;
+    private bool isDying;
+    private float deathTimer;
 
     private GameObject barRoot;
     private Transform barFill;
@@ -64,7 +67,7 @@ public class EnemyFeedback : MonoBehaviour
     // any hit flashes and punches the enemy and queues a damage number
     private void OnDamaged()
     {
-        if (health == null)
+        if (isDying || health == null)
         {
             return;
         }
@@ -83,6 +86,12 @@ public class EnemyFeedback : MonoBehaviour
 
     void Update()
     {
+        if (isDying)
+        {
+            AnimateDeath();
+            return;
+        }
+
         if (flashTimer > 0f)
         {
             flashTimer -= Time.deltaTime;
@@ -115,6 +124,37 @@ public class EnemyFeedback : MonoBehaviour
         }
 
         UpdateHealthBar();
+    }
+
+    // called by enemy on death and starts the burst and the shrink away
+    public void PlayDeath()
+    {
+        if (isDying)
+        {
+            return;
+        }
+
+        isDying = true;
+        deathTimer = 0f;
+        ClearFlash();
+        transform.localScale = baseScale;
+
+        if (barRoot != null)
+        {
+            barRoot.SetActive(false);
+            barVisible = false;
+        }
+
+        BoltImpact.Spawn(transform.position + Vector3.up * 0.3f, enemyColour, 2.2f, 10, 0.45f);
+    }
+
+    private void AnimateDeath()
+    {
+        deathTimer += Time.deltaTime;
+        float progress = Mathf.Clamp01(deathTimer / deathTime);
+
+        transform.localScale = baseScale * Mathf.Max(0.01f, 1f - progress);
+        transform.position -= Vector3.up * (0.9f * Time.deltaTime);
     }
 
     // shows the damage number in red and bigger on a killing blow
@@ -221,7 +261,7 @@ public class EnemyFeedback : MonoBehaviour
             return;
         }
 
-        bool shouldShow = health.currentHealth < health.maxHealth && health.currentHealth > 0f;
+        bool shouldShow = !isDying && health.currentHealth < health.maxHealth && health.currentHealth > 0f;
 
         if (shouldShow != barVisible)
         {
@@ -244,7 +284,6 @@ public class EnemyFeedback : MonoBehaviour
             ? Color.Lerp(new Color(0.95f, 0.85f, 0.2f), new Color(0.3f, 0.95f, 0.35f), (fraction - 0.5f) * 2f)
             : Color.Lerp(new Color(0.95f, 0.2f, 0.2f), new Color(0.95f, 0.85f, 0.2f), fraction * 2f);
 
-        MaterialPropertyBlock propertyBlock = new MaterialPropertyBlock();
         propertyBlock.Clear();
         propertyBlock.SetColor("_Color", fillColour);
         barFillRenderer.SetPropertyBlock(propertyBlock);
