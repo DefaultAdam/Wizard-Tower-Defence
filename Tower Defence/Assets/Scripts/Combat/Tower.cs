@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 // targeting priority options
@@ -109,6 +110,29 @@ public class Tower : MonoBehaviour
         {
             troopRenderer.material.color = colour;
         }
+    }
+
+    // quick scale pop so a freshly upgraded troop stands out
+    public void PlayUpgradePop()
+    {
+        StopAllCoroutines();
+        StartCoroutine(UpgradePop());
+    }
+
+    private IEnumerator UpgradePop()
+    {
+        Vector3 baseScale = transform.localScale;
+        float timer = 0f;
+
+        while (timer < 0.3f)
+        {
+            timer += Time.deltaTime;
+            float strength = 1f - Mathf.Clamp01(timer / 0.3f);
+            transform.localScale = baseScale * (1f + 0.25f * strength);
+            yield return null;
+        }
+
+        transform.localScale = baseScale;
     }
 
     // upgrade recruit to apprentice branch with upgraded combat stats
