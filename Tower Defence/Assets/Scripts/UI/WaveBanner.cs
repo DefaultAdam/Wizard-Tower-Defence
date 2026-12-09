@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// shows the wave start banner from the scene
+// shows the wave start and wave clear banners from the scene
 public class WaveBanner : MonoBehaviour
 {
     public static WaveBanner instance; // scene banner reference
@@ -38,6 +38,17 @@ public class WaveBanner : MonoBehaviour
         }
 
         instance.Play("WAVE " + wave, enemyCount + " enemies incoming", new Color(1f, 0.8f, 0.25f));
+    }
+
+    // announce that every enemy in the wave is dead
+    public static void ShowCleared()
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        instance.Play("WAVE CLEARED", "Next wave incoming", new Color(0.3f, 0.95f, 0.4f));
     }
 
     private void Play(string title, string subtitle, Color colour)

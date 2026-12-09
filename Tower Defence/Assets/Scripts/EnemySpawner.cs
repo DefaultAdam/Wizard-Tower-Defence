@@ -100,16 +100,18 @@ public class EnemySpawner : MonoBehaviour
                 isWaveInProgress = false;
                 waveTimer = timeBetweenWaves;
 
-                if (HUD.instance != null && SkillTree.instance != null)
-                {
-                    bool fortressSurvived = HUD.instance.currentSP > 0;
-                    bool gameOver = HUD.instance.gameOverPanel != null && HUD.instance.gameOverPanel.activeSelf;
+                bool fortressSurvived = HUD.instance == null || HUD.instance.currentSP > 0;
+                bool gameOver = HUD.instance != null && HUD.instance.gameOverPanel != null && HUD.instance.gameOverPanel.activeSelf;
 
-                    if (fortressSurvived && !(gameOver))
-                    {
-                        SkillTree.instance.AwardTreeToken();
-                        HUD.instance.ShowTreeTokenReward();
-                    }
+                if (fortressSurvived && !gameOver)
+                {
+                    WaveBanner.ShowCleared();
+                }
+
+                if (HUD.instance != null && SkillTree.instance != null && fortressSurvived && !gameOver)
+                {
+                    SkillTree.instance.AwardTreeToken();
+                    HUD.instance.ShowTreeTokenReward();
                 }
             }
 
