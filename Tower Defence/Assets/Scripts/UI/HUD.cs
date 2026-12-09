@@ -22,7 +22,6 @@ public class HUD : MonoBehaviour
     public Text unitNameText; // text display for selected unit name
     public Text unitLevelText; // text display for selected unit level tier
     public Text unitStatsText; // text display for selected unit combat stats
-    public Text spDeductionText; // text display for energy subtraction
     public Text towerCountText; // text display for placed towers count
     public Button towerButton; // button to trigger tower placement
     public Button veteranButton; // button to trigger veteran tower placement
@@ -31,8 +30,6 @@ public class HUD : MonoBehaviour
     public Text passiveBonusText; // text display for passive sp bonus gained
     public float bonusDuration = 1.5f; // display duration for passive bonus text
     private float bonusTimer = 0f; // countdown timer for bonus display
-    public float deductionDuration = 1.5f; // display duration for deduction text
-    private float deductionTimer = 0f; // countdown timer for deduction display
     public int startingSP = 100; // starting fortress energy pool
     public int maxSP = 500; // maximum energy value for slider bar
     public int veteranUnlockSP = 350; // energy required to unlock veteran tower
@@ -43,6 +40,34 @@ public class HUD : MonoBehaviour
     public Button speedButton; // button that switches between 1x and 2x speed
     public Text speedButtonText; // label on the speed toggle button
     public Text returnHoldText; // feedback while the return key is held
+
+    private const float timerWarningTime = 3f; // timer turns yellow below this
+    private const float timerCriticalTime = 1.5f; // timer turns red and pulses below this
+    private static readonly Color gainGreen = new Color(0.3f, 0.95f, 0.4f);
+    private static readonly Color lossRed = new Color(1f, 0.35f, 0.3f);
+    private static readonly Color timerWarningColour = new Color(1f, 0.85f, 0.25f);
+
+    private Color timerNormalColour = Color.white; // resting timer colour
+    private Vector3 timerBaseScale = Vector3.one;
+    private bool timerBaseCached = false;
+    private Vector3 waveTextBaseScale = Vector3.one;
+    private bool waveTextBaseCached = false;
+    private float wavePulseTimer = 0f; // flash timer for the wave counter
+    private float spPulseTimer = 0f; // flash timer for sp changes
+    private int spPulseDirection = 0; // 1 means gain and negative means spend
+    private Color spTextBaseColour = Color.white;
+    private Vector3 spTextBaseScale = Vector3.one;
+    private bool spTextBaseCached = false;
+    private Image sliderFillImage; // slider fill that is tinted on sp changes
+    private Color sliderBaseColour = Color.white;
+    private bool sliderBaseCached = false;
+    private int spPopupStack = 0; // pushes rapid sp popups down so they dont overlap
+    private float spPopupStackTimer = 0f; // resets the stack once the popups settle
+    private string lastMilestoneText = ""; // used to detect milestone changes
+    private float milestonePulseTimer = 0f;
+    private Color milestoneBaseColour = Color.white;
+    private Vector3 milestoneBaseScale = Vector3.one;
+    private bool milestoneBaseCached = false;
 
     // set instance and reset time scale on awake
     void Awake()
@@ -125,12 +150,6 @@ public class HUD : MonoBehaviour
             inspectorPanel.SetActive(false);
         }
 
-        if (spDeductionText != null)
-        {
-            spDeductionText.text = "";
-            spDeductionText.color = Color.red;
-        }
-
         if (towerCountText != null && GridSelector.instance != null)
         {
             UpdateTowerCount(GridSelector.instance.placedTowers, GridSelector.instance.maxTowers);
@@ -179,6 +198,7 @@ public class HUD : MonoBehaviour
             passiveBonusText.color = new Color(0.2f, 0.9f, 0.3f);
         }
 
+        CacheFeedbackBases();
         UpdateSPText();
         UpdateMilestoneText();
         UpdateWaveText();
@@ -305,18 +325,6 @@ public class HUD : MonoBehaviour
             }
         }
 
-        if (deductionTimer > 0f)
-        {
-            deductionTimer -= Time.deltaTime;
-            if (deductionTimer <= 0f)
-            {
-                if (spDeductionText != null)
-                {
-                    spDeductionText.text = "";
-                }
-            }
-        }
-
         if (bonusTimer > 0f)
         {
             bonusTimer -= Time.deltaTime;
@@ -330,6 +338,115 @@ public class HUD : MonoBehaviour
         }
 
         UpdateBenchButtonState();
+        UpdateFeedbackAnimations();
+    }
+
+    // remember the resting look of the displays so we can put them back
+    void CacheFeedbackBases()
+    {
+        if (spText != null)
+        {
+            spTextBaseColour = spText.color;
+            spTextBaseScale = spText.rectTransform.localScale;
+            spTextBaseCached = true;
+        }
+
+        if (timerText != null)
+        {
+            timerNormalColour = timerText.color;
+            timerBaseScale = timerText.rectTransform.localScale;
+            timerBaseCached = true;
+        }
+
+        if (waveText != null)
+        {
+            waveTextBaseScale = waveText.rectTransform.localScale;
+            waveTextBaseCached = true;
+        }
+
+        if (milestoneText != null)
+        {
+            milestoneBaseColour = milestoneText.color;
+            milestoneBaseScale = milestoneText.rectTransform.localScale;
+            milestoneBaseCached = true;
+        }
+
+        if (spSlider != null && spSlider.fillRect != null)
+        {
+            sliderFillImage = spSlider.fillRect.GetComponent<Image>();
+
+            if (sliderFillImage != null)
+            {
+                sliderBaseColour = sliderFillImage.color;
+                sliderBaseCached = true;
+            }
+        }
+    }
+
+    // pulses for sp changes and urgent timer and wave flashes
+    void UpdateFeedbackAnimations()
+    {
+        float delta = Time.unscaledDeltaTime;
+
+        if (spPulseTimer > 0f)
+        {
+            spPulseTimer -= delta;
+        }
+
+        if (spPopupStackTimer > 0f)
+        {
+            spPopupStackTimer -= delta;
+
+            if (spPopupStackTimer <= 0f)
+            {
+                spPopupStack = 0;
+            }
+        }
+
+        if (wavePulseTimer > 0f)
+        {
+            wavePulseTimer -= delta;
+        }
+
+        if (milestonePulseTimer > 0f)
+        {
+            milestonePulseTimer -= delta;
+        }
+
+        float spStrength = Mathf.Clamp01(spPulseTimer / 0.4f);
+        Color spTarget = spPulseDirection > 0 ? gainGreen : lossRed;
+
+        if (spText != null && spTextBaseCached)
+        {
+            spText.rectTransform.localScale = spTextBaseScale * (1f + 0.18f * spStrength);
+            spText.color = Color.Lerp(spTextBaseColour, spTarget, spStrength);
+        }
+
+        if (sliderFillImage != null && sliderBaseCached)
+        {
+            sliderFillImage.color = Color.Lerp(sliderBaseColour, spTarget, spStrength);
+        }
+
+        if (timerText != null && timerBaseCached)
+        {
+            bool countingDown = EnemySpawner.instance != null && !EnemySpawner.instance.isWaveInProgress;
+            bool critical = countingDown && waveTimer > 0f && waveTimer <= timerCriticalTime;
+            float timerPulse = critical ? Mathf.Abs(Mathf.Sin(Time.unscaledTime * 9f)) * 0.12f : 0f;
+            timerText.rectTransform.localScale = timerBaseScale * (1f + timerPulse);
+        }
+
+        if (waveText != null && waveTextBaseCached)
+        {
+            float waveStrength = Mathf.Clamp01(wavePulseTimer / 0.45f);
+            waveText.rectTransform.localScale = waveTextBaseScale * (1f + 0.15f * waveStrength);
+        }
+
+        if (milestoneText != null && milestoneBaseCached)
+        {
+            float milestoneStrength = Mathf.Clamp01(milestonePulseTimer / 0.6f);
+            milestoneText.rectTransform.localScale = milestoneBaseScale * (1f + 0.12f * milestoneStrength);
+            milestoneText.color = Color.Lerp(milestoneBaseColour, timerWarningColour, milestoneStrength);
+        }
     }
 
     // show the tree token earned for completing a wave
@@ -368,30 +485,41 @@ public class HUD : MonoBehaviour
             return;
         }
 
+        string text;
+
         if (currentSP >= 500)
         {
-            milestoneText.text = "Milestone: Ultimate Skill";
+            text = "Milestone: Ultimate Skill";
         }
         else if (currentSP >= 400)
         {
-            milestoneText.text = "Milestone: Level 3 Master";
+            text = "Milestone: Level 3 Master";
         }
         else if (currentSP >= 350)
         {
-            milestoneText.text = "Milestone: Level 2 Veteran";
+            text = "Milestone: Level 2 Veteran";
         }
         else if (currentSP >= 250)
         {
-            milestoneText.text = "Milestone: Level 1 Apprentice";
+            text = "Milestone: Level 1 Apprentice";
         }
         else if (currentSP >= 100)
         {
-            milestoneText.text = "Milestone: Level 0 Recruit";
+            text = "Milestone: Level 0 Recruit";
         }
         else
         {
-            milestoneText.text = "Milestone: None (Fortress Critical)";
+            text = "Milestone: None (Fortress Critical)";
         }
+
+        // flash when the fortress crosses into a new milestone
+        if (lastMilestoneText != "" && lastMilestoneText != text)
+        {
+            milestonePulseTimer = 0.6f;
+        }
+
+        lastMilestoneText = text;
+        milestoneText.text = text;
     }
 
     // update wave counter text
@@ -410,12 +538,32 @@ public class HUD : MonoBehaviour
         {
             int seconds = Mathf.CeilToInt(waveTimer);
             timerText.text = "Next Wave: " + seconds + "s";
+
+            // turn the timer yellow then red as the next wave gets close
+            if (waveTimer <= timerCriticalTime)
+            {
+                timerText.color = lossRed;
+            }
+            else if (waveTimer <= timerWarningTime)
+            {
+                timerText.color = timerWarningColour;
+            }
+            else
+            {
+                timerText.color = timerNormalColour;
+                timerText.rectTransform.localScale = timerBaseScale;
+            }
         }
     }
 
     // set wave number and refresh display
     public void SetWave(int waveNumber)
     {
+        if (waveNumber != currentWave)
+        {
+            wavePulseTimer = 0.45f;
+        }
+
         currentWave = waveNumber;
         UpdateWaveText();
     }
@@ -427,12 +575,14 @@ public class HUD : MonoBehaviour
         UpdateTimerText();
     }
 
-    // set wave timer display to show wave is active
-    public void SetWaveInProgress()
+    // show how many enemies are left while the wave is running
+    public void SetWaveInProgress(int enemiesLeft)
     {
         if (timerText != null)
         {
-            timerText.text = "Wave In Progress";
+            timerText.text = "Enemies left: " + Mathf.Max(0, enemiesLeft);
+            timerText.color = timerNormalColour;
+            timerText.rectTransform.localScale = timerBaseScale;
         }
     }
 
@@ -474,8 +624,9 @@ public class HUD : MonoBehaviour
     }
 
     // modify sp and update display
-    public void ModifySP(int amount)
+    public void ModifySP(int amount, bool showPopup = true)
     {
+        int before = currentSP;
         currentSP += amount;
 
         if (currentSP < 0)
@@ -490,28 +641,41 @@ public class HUD : MonoBehaviour
         UpdateBenchButtonState();
         CheckGameOver();
         CheckVictory();
+
+        int changed = currentSP - before;
+
+        if (changed != 0)
+        {
+            PlaySPChangeFeedback(changed, showPopup);
+        }
+    }
+
+    // flash the sp display green on a gain or red on a spend and pop the gain amount
+    void PlaySPChangeFeedback(int delta, bool showPopup)
+    {
+        spPulseTimer = 0.4f;
+        spPulseDirection = delta > 0 ? 1 : -1;
+
+        if (delta > 0 && showPopup && spText != null)
+        {
+            // stack gains upward so they clear the passive bonus line below the sp text
+            float offset = 30f + spPopupStack * 22f;
+            spPopupStack = Mathf.Min(spPopupStack + 1, 4);
+            spPopupStackTimer = 0.4f;
+            FloatingText.SpawnScreen(spText.rectTransform.position + new Vector3(0f, offset, 0f), "+" + delta + " SP", gainGreen);
+        }
     }
 
     // add sp to energy pool
-    public void AddSP(int amount)
+    public void AddSP(int amount, bool showPopup = true)
     {
-        ModifySP(amount);
+        ModifySP(amount, showPopup);
     }
 
     // deduct sp from energy pool
     public void DeductSP(int amount)
     {
         ModifySP(-amount);
-    }
-
-    // show energy subtraction amount in red colour
-    public void ShowDeduction(int amount)
-    {
-        if (spDeductionText != null)
-        {
-            spDeductionText.text = "-" + amount;
-            deductionTimer = deductionDuration;
-        }
     }
 
     // update tower count text display
