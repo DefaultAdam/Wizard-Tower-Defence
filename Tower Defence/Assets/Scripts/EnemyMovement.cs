@@ -380,6 +380,7 @@ public class EnemyMovement : MonoBehaviour
 
         // make the breach easy to notice without overwhelming the screen
         ScreenFlash.Flash(new Color(0.9f, 0.1f, 0.1f), 0.18f, 0.25f);
+        CameraShake.Shake(0.12f, 0.2f);
 
         Destroy(gameObject);
     }
