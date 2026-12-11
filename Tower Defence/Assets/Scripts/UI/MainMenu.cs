@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class MainMenu : MonoBehaviour
 {
     public string gameSceneName = "Main";
+    public string tutorialSceneName = "Tutorial";
     public string backgroundResource = "MenuBackground";
     public string[] creditNames = { "Adam", "Aiden", "Dennis", "Badr" };
 
@@ -38,9 +39,10 @@ public class MainMenu : MonoBehaviour
     {
         CreateText(mainPanel.transform, "Wizard Tower Defence", 96, new Vector2(0f, 260f), Color.white);
         CreateText(mainPanel.transform, "Defend your fortress", 36, new Vector2(0f, 170f), new Color(0.85f, 0.85f, 0.9f));
-        CreateButton(mainPanel.transform, "Play", new Vector2(0f, 20f), PlayGame);
-        CreateButton(mainPanel.transform, "Settings", new Vector2(0f, -90f), OpenSettings);
-        CreateButton(mainPanel.transform, "Credits", new Vector2(0f, -200f), OpenCredits);
+        CreateButton(mainPanel.transform, "Play", new Vector2(0f, 50f), PlayGame);
+        CreateButton(mainPanel.transform, "Tutorial", new Vector2(0f, -60f), PlayTutorial);
+        CreateButton(mainPanel.transform, "Settings", new Vector2(0f, -170f), OpenSettings);
+        CreateButton(mainPanel.transform, "Credits", new Vector2(0f, -280f), OpenCredits);
     }
 
     void BuildSettingsPanel()
@@ -65,6 +67,11 @@ public class MainMenu : MonoBehaviour
     void PlayGame()
     {
         SceneManager.LoadScene(gameSceneName);
+    }
+
+    void PlayTutorial()
+    {
+        SceneManager.LoadScene(tutorialSceneName);
     }
 
     void OpenMain()
