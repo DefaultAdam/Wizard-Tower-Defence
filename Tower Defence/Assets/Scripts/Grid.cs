@@ -28,6 +28,7 @@ public class Grid : MonoBehaviour
 
     public Vector2Int fortressMin = new Vector2Int(23, 13); // fortress lower left corner
     public Vector2Int fortressMax = new Vector2Int(26, 16); // fortress upper right corner
+    public bool useTutorialPath = false; // single-lane path for tutorial scene
 
     private void Awake()
     {
@@ -83,6 +84,12 @@ public class Grid : MonoBehaviour
     // select dedicated path layout based on grid size
     private void BuildScaledPaths()
     {
+        if (useTutorialPath)
+        {
+            BuildTutorialPath();
+            UpdateTileVisuals();
+            return;
+        }
         if (width <= 45)
         {
             BuildSmallPaths();
@@ -127,6 +134,21 @@ public class Grid : MonoBehaviour
         leftPath = ConnectTurns(smallLeftTurns);
         topPath = ConnectTurns(smallTopTurns);
         rightPath = ConnectTurns(smallRightTurns);
+    }
+
+    // single clear lane for smaller tutorial map
+    private void BuildTutorialPath()
+    {
+        Vector2Int[] tutorialTurns = new Vector2Int[]
+
+        {
+            new Vector2Int(0, 6), new Vector2Int(4,6), new Vector2Int(4,3),
+            new Vector2Int(15, 3), new Vector2Int(15, 7), new Vector2Int(12, 7)
+        };
+
+        leftPath = ConnectTurns(tutorialTurns);
+        topPath = new Vector2Int[0];
+        rightPath = new Vector2Int[0];
     }
 
     // medium map layout: balanced classic routes
