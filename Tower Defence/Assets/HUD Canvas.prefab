@@ -650,8 +650,8 @@ MonoBehaviour:
   bonusDuration: 1.5
   deductionDuration: 1.5
   startingSP: 100
-  maxSP: 500
-  veteranUnlockSP: 350
+  maxSP: 3000
+  veteranUnlockSP: 650
   currentSP: 100
   currentWave: 1
   waveTimer: 30
