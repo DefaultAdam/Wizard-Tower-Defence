@@ -858,7 +858,7 @@ public class GridSelector : MonoBehaviour
         if (cost > 0)
         {
             HUD.instance.DeductSP(cost);
-            HUD.instance.ShowDeduction(cost);
+            FloatingText.SpawnWorld(center + Vector3.up * 1.2f, "-" + cost + " SP", new Color(1f, 0.35f, 0.3f), 1.1f);
         }
         else if (deployingSlotIndex >= 0 && ReserveBench.instance != null)
         {

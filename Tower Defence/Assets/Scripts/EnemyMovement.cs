@@ -375,7 +375,12 @@ public class EnemyMovement : MonoBehaviour
         if (HUD.instance != null)
         {
             HUD.instance.DeductSP(fortressDamage);
+            FloatingText.SpawnWorld(transform.position + Vector3.up * 1.1f, "-" + fortressDamage + " SP", new Color(1f, 0.3f, 0.25f), 1.3f);
         }
+
+        // make the breach easy to notice without overwhelming the screen
+        ScreenFlash.Flash(new Color(0.9f, 0.1f, 0.1f), 0.18f, 0.25f);
+        CameraShake.Shake(0.12f, 0.2f);
 
         Destroy(gameObject);
     }

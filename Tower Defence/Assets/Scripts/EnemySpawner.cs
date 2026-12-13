@@ -12,7 +12,7 @@ public class EnemySpawner : MonoBehaviour
     public int disruptStartWave = 6;
     public int healthScalingStartWave = 3; // wave when enemy health increase begins
     public Grid grid; // reference to grid
-    public float timeBetweenWaves = 3f; // countdown between waves in seconds
+    public float timeBetweenWaves = 10f; // countdown between waves in seconds
     public float spawnInterval = 0.4f; // seconds between individual enemy spawns
     public float spawnRateIncrease = 0.05f; // reduction in spawn interval each wave
     public float minimumSpawnInterval = 0.15f; // lowest spawn interval limit
@@ -34,10 +34,12 @@ public class EnemySpawner : MonoBehaviour
     public float levelTwoHealthBonus = 30f; // health increase per round at level two
     public float levelThreeHealthBonus = 50f; // health increase per round at level three
 
-    private float waveTimer = 3f; // countdown timer to next wave
+    private float waveTimer = 10f; // countdown timer to next wave
     private float spawnTimer = 0f; // countdown timer to next enemy spawn
     private int enemiesLeftToSpawn = 0; // remaining enemies to spawn in wave
     private int currentPathIndex = 0; // current path index to spawn on
+    private float enemyCountTimer = 0f; // refresh timer for the alive enemy count
+    private int aliveEnemyCount = 0; // enemies still on the board this wave
 
     public bool isWaveInProgress = false; // check if wave is actively running
     private float currentEnemyHealth = 100f; // total health assigned to spawned enemies
@@ -92,7 +94,16 @@ public class EnemySpawner : MonoBehaviour
 
             if (HUD.instance != null)
             {
-                HUD.instance.SetWaveInProgress();
+                // refresh the alive count a few times a second so the hud can show how many are left
+                enemyCountTimer -= Time.deltaTime;
+
+                if (enemyCountTimer <= 0f)
+                {
+                    enemyCountTimer = 0.25f;
+                    aliveEnemyCount = GameObject.FindGameObjectsWithTag("Enemy").Length;
+                }
+
+                HUD.instance.SetWaveInProgress(enemiesLeftToSpawn + aliveEnemyCount);
             }
 
             if (enemiesLeftToSpawn <= 0 && GameObject.FindWithTag("Enemy") == null)
@@ -100,16 +111,18 @@ public class EnemySpawner : MonoBehaviour
                 isWaveInProgress = false;
                 waveTimer = timeBetweenWaves;
 
-                if (HUD.instance != null && SkillTree.instance != null)
-                {
-                    bool fortressSurvived = HUD.instance.currentSP > 0;
-                    bool gameOver = HUD.instance.gameOverPanel != null && HUD.instance.gameOverPanel.activeSelf;
+                bool fortressSurvived = HUD.instance == null || HUD.instance.currentSP > 0;
+                bool gameOver = HUD.instance != null && HUD.instance.gameOverPanel != null && HUD.instance.gameOverPanel.activeSelf;
 
-                    if (fortressSurvived && !(gameOver))
-                    {
-                        SkillTree.instance.AwardTreeToken();
-                        HUD.instance.ShowTreeTokenReward();
-                    }
+                if (fortressSurvived && !gameOver)
+                {
+                    WaveBanner.ShowCleared();
+                }
+
+                if (HUD.instance != null && SkillTree.instance != null && fortressSurvived && !gameOver)
+                {
+                    SkillTree.instance.AwardTreeToken();
+                    HUD.instance.ShowTreeTokenReward();
                 }
             }
 
@@ -190,6 +203,8 @@ public class EnemySpawner : MonoBehaviour
         {
             HUD.instance.SetWave(currentWave);
         }
+
+        WaveBanner.ShowWave(currentWave, totalEnemies);
 
         if (currentWave > 1 && currentWave % 2 == 0)
         {
