@@ -10,7 +10,6 @@ public class SkillTreeUI : MonoBehaviour
     public Text spText; // window SP and tree token balances
     public Button openButton; // button to open skill tree window
     public Button closeButton; // button to close skill tree window
-    public KeyCode toggleKey = KeyCode.Tab; // keyboard shortcut to toggle skill tree window
     public bool isOpen = false; // current window open state
 
     public Button physicalApprenticeButton; // button to unlock physical apprentice
@@ -101,7 +100,7 @@ public class SkillTreeUI : MonoBehaviour
     // handle toggle key and refresh open window
     void Update()
     {
-        if (Input.GetKeyDown(toggleKey))
+        if (PlayerControls.IsDown(ControlAction.SkillTree))
         {
             Toggle();
         }

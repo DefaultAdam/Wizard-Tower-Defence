@@ -54,8 +54,8 @@ public class CutsceneUI : MonoBehaviour
             speakerText.text = slide.speaker;
             bodyText.text = slide.text;
 
-            // space works too for people using the keyboard
-            if (Input.GetKeyDown(KeyCode.Space))
+            // the bound cutscene key works too for people using the keyboard
+            if (PlayerControls.IsDown(ControlAction.CutsceneNext))
             {
                 NextSlide();
             }

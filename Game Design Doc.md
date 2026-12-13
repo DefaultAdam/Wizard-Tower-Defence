@@ -79,7 +79,7 @@ Features are in categories:
 * **6.1 Dual-View Gameplay `[ADDITIONAL]`**: The player does not control a character. The gameplay alternates between Battlefield View (watch incoming enemy waves, place apprentices, build barriers, combine units, protect fortress) and Skill Tree View (spend SP to unlock new apprentices; automatically initialized at startup if missing from the scene).
 * **6.2 Win Condition `[ADDITIONAL]`**: Purchase the Ultimate Skill (500 SP) to destroy the Dark Evil Wizard and win the game.
 * **6.3 Loss Condition `[REQUIRED]`**: Enemy attacks decrease the SP pool down to 0 SP, which destroys the fortress and ends the game.
-* **6.4 Pause and Restart Controls `[REQUIRED]`**: Escape toggles the pause menu, and R restarts the game immediately.
+* **6.4 Pause and Restart Controls `[REQUIRED]`**: Escape toggles the pause menu, and holding R for 1 second returns to the main menu. Keyboard controls are rebindable from the main menu Settings screen. F toggles 1x and 2x game speed, and the HUD also provides a speed button.
 * **6.5 Difficulty & Map Size Selection HUD `[ADDITIONAL]`**: The game starts paused until the player confirms a difficulty (Easy: 150 SP / 80 base HP / 4s wave timer; Medium: 100 SP / 100 base HP / 3s wave timer; Hard: 60 SP / 130 base HP / 2s wave timer) and one of 3 difficulty-specific map size presets (`40x24`/`50x30`/`60x36` on Easy, `45x26`/`50x30`/`55x34` on Medium, `38x22`/`50x30`/`65x40` on Hard), dynamically resizing the grid, clipping dungeon floor/path tiles, and framing the camera.
 
 ---
