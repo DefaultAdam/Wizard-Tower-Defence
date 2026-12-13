@@ -206,6 +206,14 @@ public class Tower : MonoBehaviour
             damage = masterTemplate.damage;
             damagePerWave = masterTemplate.damagePerWave;
         }
+        else
+        {
+            // level 3 should be a real power spike and not just a fusion prerequisite
+            attackRange *= 1.25f;
+            attackCooldown *= 0.75f;
+            damage *= 1.5f;
+            damagePerWave *= 1.5f;
+        }
 
         level = 3;
         ApplyColour();
