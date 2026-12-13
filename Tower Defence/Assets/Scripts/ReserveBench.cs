@@ -95,10 +95,13 @@ public class ReserveBench : MonoBehaviour
     public int benchedUnits = 0; // number of units waiting on bench
     public int maxBenchUnits = 5; // maximum capacity of bench
     public int recruitCost = 20; // sp fee to hire recruit
-    public float passiveMultiplier = 1.5f; // passive sp multiplier
+    public float passiveSPPerSecondPerUnit = 0.1f; // capped reserve trickle per benched unit
+    public float maxPassiveSPPerSecond = 0.5f; // hard cap at a full five slot bench
     public int totalPassiveSPEarned = 0; // total passive sp earned
     public bool allowPassiveOutsideSpawner = false; // fallback for testing outside spawner
     public BenchUnit[] slots = new BenchUnit[5]; // unit details for each bench slot
+
+    private float passiveAccumulator = 0f; // carries fractional sp between frames
 
     // initialise instance on awake
     void Awake()
@@ -111,6 +114,38 @@ public class ReserveBench : MonoBehaviour
     {
         UpdateBenchedCount();
         UpdateUI();
+    }
+
+    // slow reserve income during active waves and capped so it cannot replace field play
+    void Update()
+    {
+        if (benchedUnits <= 0 || !IsWaveActive())
+        {
+            return;
+        }
+
+        passiveAccumulator += GetPassiveSPPerSecond() * Time.deltaTime;
+        int wholeSP = Mathf.FloorToInt(passiveAccumulator);
+
+        if (wholeSP <= 0)
+        {
+            return;
+        }
+
+        passiveAccumulator -= wholeSP;
+        totalPassiveSPEarned += wholeSP;
+
+        if (HUD.instance != null)
+        {
+            HUD.instance.AddSP(wholeSP, false);
+            HUD.instance.ShowPassiveSPBonus(wholeSP);
+        }
+    }
+
+    // current trickle rate shown by the hud and bench window
+    public float GetPassiveSPPerSecond()
+    {
+        return Mathf.Min(benchedUnits * passiveSPPerSecondPerUnit, maxPassiveSPPerSecond);
     }
 
     // update count of benched units from slots
@@ -386,48 +421,6 @@ public class ReserveBench : MonoBehaviour
         }
 
         return false;
-    }
-
-    // calculate passive sp reward for one unit
-    public int CalculateUnitPassiveSP(int baseKillReward)
-    {
-        return Mathf.RoundToInt(baseKillReward * passiveMultiplier);
-    }
-
-    // calculate total passive sp reward for all benched units
-    public int CalculateTotalPassiveSP(int baseKillReward)
-    {
-        UpdateBenchedCount();
-        if (benchedUnits <= 0)
-        {
-            return 0;
-        }
-
-        return CalculateUnitPassiveSP(baseKillReward) * benchedUnits;
-    }
-
-    // process kill reward during active wave and give passive sp
-    public int OnEnemyKilled(int baseKillReward)
-    {
-        if (!IsWaveActive())
-        {
-            return 0;
-        }
-
-        int passiveSP = CalculateTotalPassiveSP(baseKillReward);
-        if (passiveSP > 0)
-        {
-            totalPassiveSPEarned += passiveSP;
-
-            if (HUD.instance != null)
-            {
-                // the bonus line already shows this gain so skip the duplicate popup
-                HUD.instance.AddSP(passiveSP, false);
-                HUD.instance.ShowPassiveSPBonus(passiveSP);
-            }
-        }
-
-        return passiveSP;
     }
 
     // refresh hud displays
