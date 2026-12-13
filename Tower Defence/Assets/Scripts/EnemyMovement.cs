@@ -372,10 +372,21 @@ public class EnemyMovement : MonoBehaviour
     // damage fortress sp and destroy enemy
     private void ReachFortress()
     {
+        int damage = fortressDamage;
+        float breachMultiplier = 1f;
+
+        if (EnemySpawner.instance != null)
+        {
+            // breaches get more dangerous as waves climb so a large sp pool still has risk
+            float waveMultiplier = 1f + 0.25f * Mathf.Max(0, EnemySpawner.instance.currentWave - 1);
+            breachMultiplier = waveMultiplier * EnemySpawner.instance.breachDamageMultiplier;
+            damage = Mathf.RoundToInt(fortressDamage * breachMultiplier);
+        }
+
         if (HUD.instance != null)
         {
-            HUD.instance.DeductSP(fortressDamage);
-            FloatingText.SpawnWorld(transform.position + Vector3.up * 1.1f, "-" + fortressDamage + " SP", new Color(1f, 0.3f, 0.25f), 1.3f);
+            HUD.instance.DeductSP(damage);
+            FloatingText.SpawnWorld(transform.position + Vector3.up * 1.1f, "-" + damage + " SP", new Color(1f, 0.3f, 0.25f), 1.3f);
         }
 
         // make the breach easy to notice without overwhelming the screen
