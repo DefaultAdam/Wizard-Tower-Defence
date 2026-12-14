@@ -74,11 +74,6 @@ public class Enemy : MonoBehaviour
             HUD.instance.AddSP(spReward, false);
         }
 
-        if (ReserveBench.instance != null)
-        {
-            ReserveBench.instance.OnEnemyKilled(spReward);
-        }
-
         if (onKilled != null)
         {
             onKilled.Invoke();

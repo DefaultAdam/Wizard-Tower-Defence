@@ -189,12 +189,14 @@ public class ReserveBenchUI : MonoBehaviour
         int benched = 0;
         int maxBench = 5;
         int totalPassive = 0;
+        float passiveRate = 0f;
 
         if (ReserveBench.instance != null)
         {
             benched = ReserveBench.instance.benchedUnits;
             maxBench = ReserveBench.instance.maxBenchUnits;
             totalPassive = ReserveBench.instance.totalPassiveSPEarned;
+            passiveRate = ReserveBench.instance.GetPassiveSPPerSecond();
         }
 
         // update header title and passive bonus text
@@ -206,7 +208,8 @@ public class ReserveBenchUI : MonoBehaviour
             }
             else
             {
-                headerText.text = "RESERVE BENCH (" + benched + "/" + maxBench + ")  •  +" + totalPassive + " SP (1.5x Passive Bonus)";
+                headerText.text = "RESERVE BENCH (" + benched + "/" + maxBench + ")  •  +"
+                    + passiveRate.ToString("0.0") + " SP/s  •  +" + totalPassive + " SP total";
             }
         }
 

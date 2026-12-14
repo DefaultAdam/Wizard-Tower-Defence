@@ -269169,26 +269169,27 @@ MonoBehaviour:
   juggernautPrefab: {fileID: 5192837461092837401, guid: 9d9e5db0bc274ff09ffce3035de86413, type: 3}
   disruptPrefab: {fileID: 5192837461092837401, guid: d5fdeb9447154d98a098b29c857664db, type: 3}
   sprintStartWave: 3
-  juggernautStartWave: 5
-  disruptStartWave: 6
+  juggernautStartWave: 6
+  disruptStartWave: 8
   healthScalingStartWave: 3
+  healthGrowthPerWave: 1.07
   grid: {fileID: 1300000003}
   timeBetweenWaves: 3
   spawnInterval: 0.4
   spawnRateIncrease: 0.05
   minimumSpawnInterval: 0.15
-  enemiesPerWave: 9
+  enemiesPerWave: 5
+  maxEnemiesPerWave: 60
+  difficultyHealthMultiplier: 1
+  breachDamageMultiplier: 1
   baseEnemyBonus: 2
   roundFiveEnemyBonus: 3
   roundTenEnemyBonus: 4
   roundFifteenEnemyBonus: 5
   currentWave: 0
   groupSize: 1
+  maxGroupSize: 6
   enemyBaseHealth: 100
-  levelZeroHealthBonus: 10
-  levelOneHealthBonus: 20
-  levelTwoHealthBonus: 30
-  levelThreeHealthBonus: 50
   isWaveInProgress: 0
 --- !u!1 &2000263806
 GameObject:
@@ -292877,8 +292878,8 @@ MonoBehaviour:
   towerPrefab: {fileID: 6120485918239021834, guid: 7841687039834e0aa63fd836212acac6, type: 3}
   placementCost: 20
   veteranPrefab: {fileID: 6120485918239021834, guid: e43f48fd996f42e9a31d738ac2ecf888, type: 3}
-  veteranCost: 100
-  veteranUnlockSP: 100
+  veteranCost: 150
+  veteranUnlockSP: 650
   selectedTroopIndex: 0
   maxTowers: 5
   maxTowerLimit: 25

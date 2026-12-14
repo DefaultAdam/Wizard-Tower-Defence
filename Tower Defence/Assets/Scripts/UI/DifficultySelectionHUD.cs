@@ -388,28 +388,31 @@ public class DifficultySelectionHUD : MonoBehaviour
                 HUD.instance.spSlider.value = startingEnergy;
             }
 
-            if (HUD.instance.spText != null)
-            {
-                HUD.instance.spText.text = "SP: " + startingEnergy;
-            }
+            HUD.instance.UpdateSPText();
+            HUD.instance.UpdateMilestoneText();
+            HUD.instance.UpdateSPSlider();
+            HUD.instance.UpdateVeteranButtonState();
         }
 
-        // apply enemy health and wave pacing to spawner
+        // apply enemy health breach damage and wave pacing to spawner
         if (EnemySpawner.instance != null)
         {
             if (selectedDifficulty == DifficultyLevel.Easy)
             {
-                EnemySpawner.instance.enemyBaseHealth = 80f;
+                EnemySpawner.instance.difficultyHealthMultiplier = 0.85f;
+                EnemySpawner.instance.breachDamageMultiplier = 0.85f;
                 EnemySpawner.instance.timeBetweenWaves = 4f;
             }
             else if (selectedDifficulty == DifficultyLevel.Hard)
             {
-                EnemySpawner.instance.enemyBaseHealth = 130f;
+                EnemySpawner.instance.difficultyHealthMultiplier = 1.2f;
+                EnemySpawner.instance.breachDamageMultiplier = 1.2f;
                 EnemySpawner.instance.timeBetweenWaves = 2f;
             }
             else
             {
-                EnemySpawner.instance.enemyBaseHealth = 100f;
+                EnemySpawner.instance.difficultyHealthMultiplier = 1f;
+                EnemySpawner.instance.breachDamageMultiplier = 1f;
                 EnemySpawner.instance.timeBetweenWaves = 3f;
             }
         }

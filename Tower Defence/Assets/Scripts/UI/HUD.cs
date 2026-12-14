@@ -31,8 +31,8 @@ public class HUD : MonoBehaviour
     public float bonusDuration = 1.5f; // display duration for passive bonus text
     private float bonusTimer = 0f; // countdown timer for bonus display
     public int startingSP = 100; // starting fortress energy pool
-    public int maxSP = 500; // maximum energy value for slider bar
-    public int veteranUnlockSP = 350; // energy required to unlock veteran tower
+    public int maxSP = 3000; // maximum energy value for slider bar and ultimate goal
+    public int veteranUnlockSP = 650; // energy required to unlock veteran tower
     public int currentSP; // current fortress energy pool
     public int currentWave = 1; // current wave number
     public float waveTimer = 30f; // countdown timer for wave
@@ -473,7 +473,7 @@ public class HUD : MonoBehaviour
     {
         if (spText != null)
         {
-            spText.text = "SP: " + currentSP;
+            spText.text = "SP: " + currentSP + " / " + maxSP;
         }
     }
 
@@ -485,25 +485,32 @@ public class HUD : MonoBehaviour
             return;
         }
 
+        // milestones come from the skill tree so the hud cannot drift from the real costs
+        SkillTree tree = SkillTree.instance;
+        int recruitMilestone = 100;
+        int apprenticeMilestone = tree != null ? tree.apprenticeUnlockSP : 250;
+        int veteranMilestone = tree != null ? tree.veteranUnlockSP : 650;
+        int masterMilestone = tree != null ? tree.masterUnlockSP : 1100;
+
         string text;
 
-        if (currentSP >= 500)
+        if (currentSP >= maxSP)
         {
             text = "Milestone: Ultimate Skill";
         }
-        else if (currentSP >= 400)
+        else if (currentSP >= masterMilestone)
         {
             text = "Milestone: Level 3 Master";
         }
-        else if (currentSP >= 350)
+        else if (currentSP >= veteranMilestone)
         {
             text = "Milestone: Level 2 Veteran";
         }
-        else if (currentSP >= 250)
+        else if (currentSP >= apprenticeMilestone)
         {
             text = "Milestone: Level 1 Apprentice";
         }
-        else if (currentSP >= 100)
+        else if (currentSP >= recruitMilestone)
         {
             text = "Milestone: Level 0 Recruit";
         }
@@ -698,7 +705,7 @@ public class HUD : MonoBehaviour
     {
         if (passiveBonusText != null)
         {
-            passiveBonusText.text = "+" + amount + " SP (1.5x Bench)";
+            passiveBonusText.text = "+" + amount + " SP (Reserve)";
             bonusTimer = bonusDuration;
         }
     }

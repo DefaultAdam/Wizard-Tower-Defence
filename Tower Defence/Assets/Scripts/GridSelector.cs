@@ -13,7 +13,7 @@ public class GridSelector : MonoBehaviour
     public int placementCost = 20; // recruit placement cost
     public GameObject veteranPrefab; // veteran tower prefab
     public int veteranCost = 150; // veteran placement cost
-    public int veteranUnlockSP = 350; // sp milestone needed to unlock veteran
+    public int veteranUnlockSP = 650; // sp milestone needed to unlock veteran
     public int selectedTroopIndex = 0; // selected troop index 0 for recruit 1 for veteran
     public int maxTowers = 5; // current maximum allowed towers
 
