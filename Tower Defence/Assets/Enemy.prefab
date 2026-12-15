@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 5192837461092837406}
   - component: {fileID: 5192837461092837407}
   - component: {fileID: 5192837461092837408}
+  - component: {fileID: 7412009595219582039}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Enemy
@@ -105,7 +106,7 @@ SphereCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 2
+  serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &5192837461092837406
@@ -123,7 +124,12 @@ MonoBehaviour:
   maxHealth: 100
   currentHealth: 100
   isDead: 0
+  deathDelay: 0.4
+  lastDamage: 0
   onDeath:
+    m_PersistentCalls:
+      m_Calls: []
+  onDamaged:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &5192837461092837407
@@ -138,7 +144,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a67e91041f24e86ad60c327e799174c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseHealth: 100
+  baseHealth: 60
   healthPerWave: 20
   startWave: 1
   spReward: 4
@@ -147,6 +153,7 @@ MonoBehaviour:
   onKilled:
     m_PersistentCalls:
       m_Calls: []
+  distanceTravelled: 0
 --- !u!114 &5192837461092837408
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -163,3 +170,30 @@ MonoBehaviour:
   pathNumber: 0
   speed: 2
   fortressDamage: 8
+  throwCooldown: 3
+  throwDuration: 0.5
+  throwHeight: 2
+  throwSpinSpeed: 720
+  landingDustColour: {r: 0.45, g: 0.56, b: 0.68, a: 1}
+  floatHeight: 1
+  floatSpeed: 3
+  bubbleSize: 1.8
+  bubblePulse: 0.08
+  bubblePulseSpeed: 6
+  bubblePopColour: {r: 0.6, g: 0.3, b: 0.85, a: 1}
+  bubbleImmunity: 2
+  wallStopDistance: 0.6
+  wallDamagePerSecond: 25
+--- !u!114 &7412009595219582039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5192837461092837401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0df6d7e9348937349aa73ebc79e8631e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  healthBarPrefab: {fileID: 3726947021142562599, guid: d68d1054c8735574d9a62cfdf4c02317, type: 3}

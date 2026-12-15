@@ -122,6 +122,17 @@ public class EnemyMovement : MonoBehaviour
             // hit the wall while its waiting, every enemy stuck here adds damage so groups break it faster
             // once it breaks GetWallAt comes back null and it carries on walking
             blockingWall.TakeDamage(wallDamagePerSecond * Time.deltaTime);
+
+            Enemy enemy = GetComponent<Enemy>();
+            if (enemy != null && enemy.enemyType == EnemyType.Disrupt)
+            {
+                Health enemyHealth = GetComponent<Health>();
+                if (enemyHealth != null)
+                {
+                    enemyHealth.TakeDamage(20f * Time.deltaTime);
+                }
+            }
+
             return;
         }
 
@@ -175,10 +186,42 @@ public class EnemyMovement : MonoBehaviour
     // magic bubble - freezes the enemy like Pause but also lifts it up into the air
     public void Bubble(float duration, Material bubbleMaterial)
     {
+        Enemy enemy = GetComponent<Enemy>();
+        if (enemy != null && enemy.enemyType == EnemyType.Disrupt)
+        {
+            return;
+        }
+
         // bubble only just popped, let it walk for a bit so it cant be frozen forever
         if (bubbleImmunityTimer > 0f)
         {
             return;
+        }
+
+        // magic resistance aura around the disrupt enemies
+        float auraRadius = 2f;
+        auraRadius = auraRadius * grid.cellSize;
+
+        foreach (Enemy nearbyEnemy in FindObjectsByType<Enemy>(FindObjectsSortMode.None))
+        {
+            if (nearbyEnemy.enemyType != EnemyType.Disrupt)
+            {
+                continue;
+            }
+
+            Health nearbyHealth = nearbyEnemy.GetComponent<Health>();
+            if ((nearbyHealth == null) || (nearbyHealth.isDead) || (nearbyHealth.currentHealth <= 0f))
+            {
+                continue;
+            }
+
+            Vector3 offset = nearbyEnemy.transform.position - transform.position;
+            offset.y = 0f;
+            if (offset.magnitude <= auraRadius)
+            {
+                duration = duration * 0.75f;
+                break;
+            }
         }
 
         Pause(duration);
@@ -329,10 +372,26 @@ public class EnemyMovement : MonoBehaviour
     // damage fortress sp and destroy enemy
     private void ReachFortress()
     {
+        int damage = fortressDamage;
+        float breachMultiplier = 1f;
+
+        if (EnemySpawner.instance != null)
+        {
+            // breaches get more dangerous as waves climb so a large sp pool still has risk
+            float waveMultiplier = 1f + 0.25f * Mathf.Max(0, EnemySpawner.instance.currentWave - 1);
+            breachMultiplier = waveMultiplier * EnemySpawner.instance.breachDamageMultiplier;
+            damage = Mathf.RoundToInt(fortressDamage * breachMultiplier);
+        }
+
         if (HUD.instance != null)
         {
-            HUD.instance.DeductSP(fortressDamage);
+            HUD.instance.DeductSP(damage);
+            FloatingText.SpawnWorld(transform.position + Vector3.up * 1.1f, "-" + damage + " SP", new Color(1f, 0.3f, 0.25f), 1.3f);
         }
+
+        // make the breach easy to notice without overwhelming the screen
+        ScreenFlash.Flash(new Color(0.9f, 0.1f, 0.1f), 0.18f, 0.25f);
+        CameraShake.Shake(0.12f, 0.2f);
 
         Destroy(gameObject);
     }

@@ -10,7 +10,6 @@ public class ReserveBenchUI : MonoBehaviour
     public GameObject menuPanel; // bottom dock panel
     public RectTransform panelRect; // rect transform for bottom dock
     public Text headerText; // text display for dock title and passive sp bonus
-    public KeyCode toggleKey = KeyCode.B; // hotkey for quick recruitment
     public bool isOpen = true; // persistent dock is always open
 
     public Image[] slotCardImages = new Image[5]; // background card image for each slot
@@ -68,15 +67,15 @@ public class ReserveBenchUI : MonoBehaviour
     // check keyboard input each frame
     void Update()
     {
-        if (Input.GetKeyDown(toggleKey))
+        if (PlayerControls.IsDown(ControlAction.QuickRecruit))
         {
-            // b hotkey recruits to first empty slot if affordable
+            // bound recruit hotkey fills the first empty slot if affordable
             if (ReserveBench.instance != null && ReserveBench.instance.CanRecruitToBench())
             {
                 ReserveBench.instance.RecruitToBench();
             }
         }
-        else if (Input.GetKeyDown(KeyCode.Escape) && isSelectingFusion)
+        else if (PlayerControls.IsDown(ControlAction.Pause) && isSelectingFusion)
         {
             CancelFusionSelection();
         }
@@ -190,12 +189,14 @@ public class ReserveBenchUI : MonoBehaviour
         int benched = 0;
         int maxBench = 5;
         int totalPassive = 0;
+        float passiveRate = 0f;
 
         if (ReserveBench.instance != null)
         {
             benched = ReserveBench.instance.benchedUnits;
             maxBench = ReserveBench.instance.maxBenchUnits;
             totalPassive = ReserveBench.instance.totalPassiveSPEarned;
+            passiveRate = ReserveBench.instance.GetPassiveSPPerSecond();
         }
 
         // update header title and passive bonus text
@@ -207,7 +208,8 @@ public class ReserveBenchUI : MonoBehaviour
             }
             else
             {
-                headerText.text = "RESERVE BENCH (" + benched + "/" + maxBench + ")  •  +" + totalPassive + " SP (1.5x Passive Bonus)";
+                headerText.text = "RESERVE BENCH (" + benched + "/" + maxBench + ")  •  +"
+                    + passiveRate.ToString("0.0") + " SP/s  •  +" + totalPassive + " SP total";
             }
         }
 

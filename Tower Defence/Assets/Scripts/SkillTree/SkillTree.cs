@@ -11,13 +11,13 @@ public class SkillTree : MonoBehaviour
     public int apprenticeUnlockSP = 250; // sp milestone needed to unlock level 1 apprentices
     public int apprenticePathTokenCost = 1; // tree tokens needed to unlock an apprentice path
     public int apprenticeUpgradeCost = 100; // fee to upgrade recruit to level 1 apprentice
-    public int veteranUnlockSP = 350; // sp milestone needed to unlock level 2 veterans
+    public int veteranUnlockSP = 650; // sp milestone needed to unlock level 2 veterans
     public int veteranPathTokenCost = 2; // tree tokens needed to unlock a veteran path
     public int veteranUpgradeCost = 150; // fee to upgrade apprentice to level 2 veteran
 
     private bool[] apprenticeUnlocked = new bool[5]; // unlocked apprentice paths indexed by branch
     private bool[] veteranUnlocked = new bool[5]; // unlocked veteran paths indexed by branch
-    public int masterUnlockSP = 400; // sp milestone needed to unlock level 3 masters
+    public int masterUnlockSP = 1100; // sp milestone needed to unlock level 3 masters
     public int masterUpgradeCost = 200; // fee to upgrade veteran to level 3 master
 
     public Color recruitColour = Color.white; // colour for level 0 recruits
@@ -299,7 +299,7 @@ public class SkillTree : MonoBehaviour
         if (HUD.instance != null)
         {
             HUD.instance.DeductSP(cost);
-            HUD.instance.ShowDeduction(cost);
+            FloatingText.SpawnWorld(tower.transform.position + Vector3.up * 0.9f, "-" + cost + " SP", new Color(1f, 0.35f, 0.3f), 1f);
         }
 
         if (targetLevel == 1)
@@ -328,6 +328,12 @@ public class SkillTree : MonoBehaviour
         {
             tower.UpgradeToMaster(null);
         }
+
+        // show the upgrade on the board, a colour burst plus the new troop name
+        Color branchColour = tower.GetBranchColour();
+        FloatingText.SpawnWorld(tower.transform.position + Vector3.up * 1.6f, tower.GetTroopName(), branchColour, 1.1f);
+        BoltImpact.Spawn(tower.transform.position + Vector3.up * 0.6f, branchColour, 1.4f, 10, 0.4f);
+        tower.PlayUpgradePop();
 
         return true;
     }
