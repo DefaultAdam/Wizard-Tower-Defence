@@ -13,7 +13,7 @@ public class MapBuilder : MonoBehaviour
     public float safeBottom = 0.17f;
     public float safeTop = 0.95f;
     public float safeSide = 0.03f;
-    public float groundMargin = 2f;
+    public float groundMargin = 0f;
     public float wallHeightRatio = 0.69f;
     public float lowerWallShare = 0.82f;
     public float wallThickness = 1f;
@@ -133,7 +133,59 @@ public class MapBuilder : MonoBehaviour
         BuildFloor();
         BuildWalls();
         PlaceFortress();
+        BuildForest();
         FrameCamera();
+    }
+
+    void BuildForest()
+    {
+        ForestBuilder forest = GetComponent<ForestBuilder>();
+
+        if (forest == null)
+        {
+            forest = gameObject.AddComponent<ForestBuilder>();
+        }
+
+        forest.Build(this, mapRoot.transform);
+    }
+
+    public float WallHeight
+    {
+        get { return wallHeight; }
+    }
+
+    public Bounds GetOuterBounds()
+    {
+        Vector3 origin = grid.transform.position;
+        float sizeX = grid.width * grid.cellSize;
+        float sizeZ = grid.height * grid.cellSize;
+
+        Bounds bounds = new Bounds(
+            new Vector3(origin.x + sizeX * 0.5f, 0f, origin.z + sizeZ * 0.5f),
+            new Vector3(sizeX, 0f, sizeZ)
+        );
+
+        if (towersBuilt)
+        {
+            foreach (Bounds tower in towerBounds)
+            {
+                bounds.Encapsulate(tower);
+            }
+        }
+
+        return bounds;
+    }
+
+    public List<Vector3> GetGateCentres()
+    {
+        List<Vector3> centres = new List<Vector3>();
+
+        foreach (Vector2Int gap in GetGapCells())
+        {
+            centres.Add(grid.GetCellCenter(gap));
+        }
+
+        return centres;
     }
 
     void FrameCamera()
