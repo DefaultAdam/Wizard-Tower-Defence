@@ -8,7 +8,7 @@ public class SkillTreeUI : MonoBehaviour
     public static SkillTreeUI instance; // static reference to skill tree ui
 
     public GameObject window; // full screen skill tree window root
-    public Text spText; // window SP and tree token balances
+    public Text spText; // window sp pool display
     public Button openButton; // button to open skill tree window
     public Button closeButton; // button to close skill tree window
     public bool isOpen = false; // current window open state
@@ -220,7 +220,7 @@ public class SkillTreeUI : MonoBehaviour
 
         if (spText != null)
         {
-            spText.text = "SP: " + skillTree.GetCurrentSP() + "   Tree tokens: " + skillTree.TreeTokens;
+            spText.text = "SP: " + skillTree.GetCurrentSP();
         }
 
         int currentSP = skillTree.GetCurrentSP();
