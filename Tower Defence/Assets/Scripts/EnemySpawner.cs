@@ -118,12 +118,6 @@ public class EnemySpawner : MonoBehaviour
                 {
                     WaveBanner.ShowCleared();
                 }
-
-                if (HUD.instance != null && SkillTree.instance != null && fortressSurvived && !gameOver)
-                {
-                    SkillTree.instance.AwardTreeToken();
-                    HUD.instance.ShowTreeTokenReward();
-                }
             }
 
             return;
