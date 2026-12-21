@@ -676,7 +676,7 @@ MonoBehaviour:
   placementCost: 20
   veteranPrefab: {fileID: 6120485918239021834, guid: e43f48fd996f42e9a31d738ac2ecf888, type: 3}
   veteranCost: 150
-  veteranUnlockSP: 350
+  veteranUnlockSP: 650
   selectedTroopIndex: 0
   maxTowers: 5
   maxTowerLimit: 25
