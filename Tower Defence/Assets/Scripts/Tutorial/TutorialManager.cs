@@ -9,6 +9,7 @@ public class TutorialManager : MonoBehaviour
 
     private int currentTutorialStep = 0;
     private GameObject activeEnemyTutorial;
+    private bool enemySpawned = false;
 
     void Start()
     {
@@ -37,8 +38,9 @@ public class TutorialManager : MonoBehaviour
         {
             NextTutorialStep();
         }
-        else if (currentTutorialStep == 3 && activeEnemyTutorial == null)
+        else if (currentTutorialStep == 3 && enemySpawned && activeEnemyTutorial == null)
         {
+            enemySpawned = false;
             NextTutorialStep();
         }
     }
@@ -76,6 +78,12 @@ public class TutorialManager : MonoBehaviour
 
     void SpawnTutorialEnemy(GameObject prefab, float health)
     {
+        if (prefab == null || grid == null)
+        {
+            Debug.LogError("TutorialManager: gruntPrefab or grid has not been assigned on the TutorialController.");
+            return;
+        }
+
         Vector2Int[] path = grid.GetPath(0);
         if (path == null || path.Length == 0)
         {
@@ -84,6 +92,7 @@ public class TutorialManager : MonoBehaviour
 
         Vector3 spawnPos = grid.GetCellCenter(path[0]);
         activeEnemyTutorial = Instantiate(prefab, spawnPos, Quaternion.identity);
+        enemySpawned = true;
 
         Health enemyHealth = activeEnemyTutorial.GetComponent<Health>();
         if (enemyHealth != null)
