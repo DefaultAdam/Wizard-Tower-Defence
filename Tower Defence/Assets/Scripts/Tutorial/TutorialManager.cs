@@ -60,6 +60,10 @@ public class TutorialManager : MonoBehaviour
         {
             NextTutorialStep();
         }
+        else if (currentTutorialStep == 11 && HasSuperUnit())
+        {
+            NextTutorialStep();
+        }
     }
 
     void NextTutorialStep()
@@ -119,6 +123,16 @@ public class TutorialManager : MonoBehaviour
         {
             tutorialUI.ShowTutorialStep("Reserve Bench Completed!", "Benched units keep their current level and magic branch wheever they are redeployed. Click Next to continue.", true);
         }
+        else if (currentTutorialStep == 11)
+        {
+            EnsureMinimumSP(1200);
+            GiveThreeMastersOnBench();
+            tutorialUI.ShowTutorialStep("Step 8: 3-to-1 Super Fusion", "We've given you three Level 3 Physical Masters on your bench. Click Fuse on the bench twice to merge them into a Super Apprentice that has 6x the power.", false);
+        }
+        else if (currentTutorialStep == 12)
+        {
+            tutorialUI.ShowTutorialStep("Super Apprentice Created!", "You fused three Level 3 Masters into a Super Apprentice that has 6x the power. Click Next to deploy it.", true);
+        }
     }
 
     void EnsureMinimumSP(int targetSP)
@@ -153,6 +167,46 @@ public class TutorialManager : MonoBehaviour
         foreach (Tower tower in towers)
         {
             if (tower.level >= 1)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    void GiveThreeMastersOnBench()
+    {
+        if (ReserveBench.instance == null)
+        {
+            return;
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            ReserveBench.instance.slots[i] = new BenchUnit
+            {
+                occupied = true,
+                level = 3,
+                branch = Branch.Physical,
+                isSuper = false
+            };
+        }
+
+        ReserveBench.instance.UpdateBenchedCount();
+        ReserveBench.instance.UpdateUI();
+    }
+
+    bool HasSuperUnit()
+    {
+        if (ReserveBench.instance == null)
+        {
+            return false;
+        }
+
+        foreach (BenchUnit unit in ReserveBench.instance.slots)
+        {
+            if (unit.occupied && unit.isSuper)
             {
                 return true;
             }

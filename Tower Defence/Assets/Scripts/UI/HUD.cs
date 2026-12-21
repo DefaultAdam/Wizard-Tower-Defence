@@ -23,6 +23,8 @@ public class HUD : MonoBehaviour
     public Button veteranButton; // button to trigger veteran tower placement
     public Text benchCountText; // text display for reserve bench count
     public Button benchButton; // button to trigger recruitment to reserve bench
+    public Button fuseButton; // button to fuse three matching level 3 bench units
+    public Text fuseButtonText; // label on the bench fuse button
     public Text passiveBonusText; // text display for passive sp bonus gained
     public float bonusDuration = 1.5f; // display duration for passive bonus text
     private float bonusTimer = 0f; // countdown timer for bonus display
@@ -159,6 +161,11 @@ public class HUD : MonoBehaviour
         if (veteranButton != null)
         {
             veteranButton.onClick.AddListener(OnVeteranButtonClicked);
+        }
+
+        if (fuseButton != null)
+        {
+            fuseButton.onClick.AddListener(OnFuseButtonClicked);
         }
 
         EnsurePassiveBonusText();
@@ -702,9 +709,13 @@ public class HUD : MonoBehaviour
         }
     }
 
-    // bench open button is managed directly by ReserveBenchUI
+    // update bench fuse button label based on fusion selection mode
     public void UpdateBenchButtonState()
     {
+        if (fuseButtonText != null && ReserveBenchUI.instance != null)
+        {
+            fuseButtonText.text = ReserveBenchUI.instance.isSelectingFusion ? "CONFIRM FUSE" : "FUSE";
+        }
     }
 
     // handle tower placement button click
@@ -722,6 +733,15 @@ public class HUD : MonoBehaviour
         if (GridSelector.instance != null)
         {
             GridSelector.instance.ToggleVeteranPlacement();
+        }
+    }
+
+    // handle bench fuse button click
+    public void OnFuseButtonClicked()
+    {
+        if (ReserveBenchUI.instance != null)
+        {
+            ReserveBenchUI.instance.StartFusionSelection();
         }
     }
 
