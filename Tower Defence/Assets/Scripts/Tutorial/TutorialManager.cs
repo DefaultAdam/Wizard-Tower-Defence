@@ -64,6 +64,14 @@ public class TutorialManager : MonoBehaviour
         {
             NextTutorialStep();
         }
+        else if (currentTutorialStep == 13 && CountSuperTowersOnField() >= 1)
+        {
+            NextTutorialStep();
+        }
+        else if (currentTutorialStep == 14 && CountSuperTowersOnField() >= 2)
+        {
+            NextTutorialStep();
+        }
     }
 
     void NextTutorialStep()
@@ -117,11 +125,11 @@ public class TutorialManager : MonoBehaviour
         else if (currentTutorialStep == 9)
         {
             benchCountBeforeDeploy = ReserveBench.instance != null ? ReserveBench.instance.benchedUnits : 1;
-            tutorialUI.ShowTutorialStep("Step 7: Deploy from Bench", "Deploy a unit from the Reserve Bench by clicking Deploy on it's slot or bydragging it onto a green tile.", false);
+            tutorialUI.ShowTutorialStep("Step 7: Deploy from Bench", "Deploy a unit from the Reserve Bench by clicking Deploy on it's slot or by dragging it onto a green tile.", false);
         }
         else if (currentTutorialStep == 10)
         {
-            tutorialUI.ShowTutorialStep("Reserve Bench Completed!", "Benched units keep their current level and magic branch wheever they are redeployed. Click Next to continue.", true);
+            tutorialUI.ShowTutorialStep("Reserve Bench Completed!", "Benched units keep their current level and magic branch whereever they are redeployed. Click Next to continue.", true);
         }
         else if (currentTutorialStep == 11)
         {
@@ -132,6 +140,23 @@ public class TutorialManager : MonoBehaviour
         else if (currentTutorialStep == 12)
         {
             tutorialUI.ShowTutorialStep("Super Apprentice Created!", "You fused three Level 3 Masters into a Super Apprentice that has 6x the power. Click Next to deploy it.", true);
+        }
+        else if (currentTutorialStep == 13)
+        {
+            if (GridSelector.instance != null && GridSelector.instance.maxTowers <= GridSelector.instance.placedTowers)
+            {
+                GridSelector.instance.maxTowers = GridSelector.instance.placedTowers + 1;
+            }
+            tutorialUI.ShowTutorialStep("Step 9: Deploy Super Apprentice", "Deploy your Super Physical Apprentice from the bench onto a green 2x2 area beside the path.", false);
+        }
+        else if (currentTutorialStep == 14)
+        {
+            SpawnBattlefieldMasters();
+            tutorialUI.ShowTutorialStep("Step 10: Battlefield Super Fusion", "Click on one of the 3 purple magic masters on the map, click the fuse button, select the other 2, click the fuse button again, then place it on a green 2x2 area.", false);
+        }
+        else if (currentTutorialStep == 15)
+        {
+            tutorialUI.ShowTutorialStep("Battlefield Fusion Complete!", "You now know both bench and battlefield super fusion! Click Next to continue.", true);
         }
     }
 
@@ -213,6 +238,49 @@ public class TutorialManager : MonoBehaviour
         }
 
         return false;
+    }
+
+    int CountSuperTowersOnField()
+    {
+        int count = 0;
+        foreach (Tower tower in FindObjectsOfType<Tower>())
+        {
+            if (tower.isSuper) count++;
+        }
+        return count;
+    }
+
+    void SpawnBattlefieldMasters()
+    {
+        if (grid == null || GridSelector.instance == null || GridSelector.instance.towerPrefab == null) return;
+
+        for (int x = 5; x < grid.width - 2; x++)
+        {
+            Vector2Int c0 = new Vector2Int(x, 10);
+            Vector2Int c1 = new Vector2Int(x + 1, 10);
+            Vector2Int c2 = new Vector2Int(x, 11);
+            Vector2Int c3 = new Vector2Int(x + 1, 11);
+
+            if (grid.GetCellType(c0) != Grid.CellType.Free || grid.GetCellType(c1) != Grid.CellType.Free ||
+                grid.GetCellType(c2) != Grid.CellType.Free || grid.GetCellType(c3) != Grid.CellType.Free)
+                continue;
+
+            Vector2Int[] spots = { c0, c1, c2 };
+
+            foreach (Vector2Int cell in spots)
+            {
+                GameObject obj = Instantiate(GridSelector.instance.towerPrefab, grid.GetCellCenter(cell), Quaternion.identity);
+                Tower tower = obj.GetComponent<Tower>();
+                tower.branch = Branch.Magic;
+                tower.level = 3;
+                tower.ApplyColour();
+                grid.SetCellType(cell, Grid.CellType.Used);
+                GridSelector.instance.placedTowers = GridSelector.instance.placedTowers + 1;
+            }
+
+            GridSelector.instance.maxTowers = Mathf.Max(GridSelector.instance.maxTowers, GridSelector.instance.placedTowers + 1);
+            return;
+        }
     }
 
     void SpawnTutorialEnemy(GameObject prefab, float health)
