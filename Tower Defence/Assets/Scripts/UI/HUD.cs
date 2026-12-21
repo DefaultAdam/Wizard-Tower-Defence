@@ -7,10 +7,6 @@ public class HUD : MonoBehaviour
     public static HUD instance; // static reference to hud
 
     public Text spText; // text display for current skill points
-    public Text treeTokenText; // text display for current tree tokens
-    private Text treeTokenRewardText; // temporary wave reward message
-    public float treeTokenRewardDuration = 1.5f;
-    private float treeTokenRewardTimer = 0f;
     public Text milestoneText; // text display for current milestone tier
     public Text waveText; // text display for current wave
     public Text timerText; // text display for wave countdown timer
@@ -27,6 +23,8 @@ public class HUD : MonoBehaviour
     public Button veteranButton; // button to trigger veteran tower placement
     public Text benchCountText; // text display for reserve bench count
     public Button benchButton; // button to trigger recruitment to reserve bench
+    public Button fuseButton; // button to fuse three matching level 3 bench units
+    public Text fuseButtonText; // label on the bench fuse button
     public Text passiveBonusText; // text display for passive sp bonus gained
     public float bonusDuration = 1.5f; // display duration for passive bonus text
     private float bonusTimer = 0f; // countdown timer for bonus display
@@ -165,31 +163,11 @@ public class HUD : MonoBehaviour
             veteranButton.onClick.AddListener(OnVeteranButtonClicked);
         }
 
-        if (treeTokenText == null && spText != null)
+        if (fuseButton != null)
         {
-            treeTokenText = Instantiate(spText, spText.transform.parent);
-            treeTokenText.name = "Tree Token Text";
-            treeTokenText.transform.SetSiblingIndex(spText.transform.GetSiblingIndex() + 1);
-            treeTokenText.rectTransform.anchoredPosition = treeTokenText.rectTransform.anchoredPosition + new Vector2(330f, 0f);
-            treeTokenText.rectTransform.sizeDelta = new Vector2(360f, 45f);
-            treeTokenText.fontSize = 24;
-            treeTokenText.raycastTarget = false;
+            fuseButton.onClick.AddListener(OnFuseButtonClicked);
         }
 
-        if (treeTokenText != null)
-        {
-            treeTokenRewardText = Instantiate(treeTokenText, treeTokenText.transform.parent);
-            treeTokenRewardText.name = "Tree Token Reward Text";
-            treeTokenRewardText.transform.SetSiblingIndex(treeTokenText.transform.GetSiblingIndex() + 1);
-            treeTokenRewardText.rectTransform.anchoredPosition = treeTokenRewardText.rectTransform.anchoredPosition + new Vector2(0f, -26f);
-            treeTokenRewardText.rectTransform.sizeDelta = new Vector2(360f, 25f);
-            treeTokenRewardText.fontSize = 16;
-            treeTokenRewardText.color = new Color(0.2f, 0.9f, 0.3f);
-            treeTokenRewardText.raycastTarget = false;
-            treeTokenRewardText.text = "";
-        }
-
-        UpdateTreeTokenText();
         EnsurePassiveBonusText();
 
         if (passiveBonusText != null)
@@ -311,20 +289,9 @@ public class HUD : MonoBehaviour
         return child.GetComponent<Text>();
     }
 
-    // refresh token balance and clear timed messages
+    // count down timer and update the feedback
     void Update()
     {
-        UpdateTreeTokenText();
-
-        if (treeTokenRewardTimer > 0f)
-        {
-            treeTokenRewardTimer = treeTokenRewardTimer - Time.deltaTime;
-            if (treeTokenRewardTimer <= 0f && treeTokenRewardText != null)
-            {
-                treeTokenRewardText.text = "";
-            }
-        }
-
         if (bonusTimer > 0f)
         {
             bonusTimer -= Time.deltaTime;
@@ -446,25 +413,6 @@ public class HUD : MonoBehaviour
             float milestoneStrength = Mathf.Clamp01(milestonePulseTimer / 0.6f);
             milestoneText.rectTransform.localScale = milestoneBaseScale * (1f + 0.12f * milestoneStrength);
             milestoneText.color = Color.Lerp(milestoneBaseColour, timerWarningColour, milestoneStrength);
-        }
-    }
-
-    // show the tree token earned for completing a wave
-    public void ShowTreeTokenReward()
-    {
-        if (treeTokenRewardText != null)
-        {
-            treeTokenRewardText.text = "+1 Tree Token";
-            treeTokenRewardTimer = treeTokenRewardDuration;
-        }
-    }
-
-    // update tree token balance display
-    void UpdateTreeTokenText()
-    {
-        if (treeTokenText != null && SkillTree.instance != null)
-        {
-            treeTokenText.text = "Tree tokens: " + SkillTree.instance.TreeTokens;
         }
     }
 
@@ -761,9 +709,13 @@ public class HUD : MonoBehaviour
         }
     }
 
-    // bench open button is managed directly by ReserveBenchUI
+    // update bench fuse button label based on fusion selection mode
     public void UpdateBenchButtonState()
     {
+        if (fuseButtonText != null && ReserveBenchUI.instance != null)
+        {
+            fuseButtonText.text = ReserveBenchUI.instance.isSelectingFusion ? "CONFIRM FUSE" : "FUSE";
+        }
     }
 
     // handle tower placement button click
@@ -781,6 +733,15 @@ public class HUD : MonoBehaviour
         if (GridSelector.instance != null)
         {
             GridSelector.instance.ToggleVeteranPlacement();
+        }
+    }
+
+    // handle bench fuse button click
+    public void OnFuseButtonClicked()
+    {
+        if (ReserveBenchUI.instance != null)
+        {
+            ReserveBenchUI.instance.StartFusionSelection();
         }
     }
 

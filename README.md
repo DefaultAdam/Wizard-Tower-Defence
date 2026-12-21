@@ -51,9 +51,8 @@ All keyboard controls can be changed under **Settings > Controls** in the main m
      * **Level 3 Master:** Requires the 1100 SP milestone and costs 200 SP to upgrade.
 
 4. **Unlock Specialisations in the Skill Tree:**
-   * Players start with 0 tree tokens and earn 1 for every wave completed
    * Press **Tab** or click the Skill Tree button to open the skill tree window.
-   * Spend tree tokens to unlock paths across four magic branches.
+   * Spend SP to unlock paths across four magic branches.
 
 5. **Enemy Types:**
    * **Grunt:** Standard enemies that moves along the paths in groups from wave 1.

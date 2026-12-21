@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // handles difficulty and map size selection before battle starts
@@ -43,11 +44,25 @@ public class DifficultySelectionHUD : MonoBehaviour
     void Awake()
     {
         instance = this;
+
+        if (SceneManager.GetActiveScene().name == "Tutorial")
+        {
+            isConfigured = true;
+
+            if (selectionPanel != null)
+            {
+                selectionPanel.SetActive(false);
+            }
+        }
     }
 
     // set up preset data and button listeners on start
     void Start()
     {
+        if (isConfigured)
+        {
+            return;
+        }
         if (easyButton != null)
         {
             easyButton.onClick.AddListener(SelectEasy);

@@ -8,7 +8,7 @@
 * **Story:** The Dark Evil Wizard tries to take over the fortress. The White Wizard defends the fortress using trained magic apprentices.
 * **Control Style:** The player does not control a character directly. Gameplay alternates between two views:
   1. **Battlefield View:** Watch incoming enemy waves, place apprentices, build barriers, combine units, and protect the fortress.
-  2. **Skill Tree View:** Spend Tree Tokens to unlock apprentice specialisation paths after you have reached their SP milestones.
+  2. **Skill Tree View:** Spend Skill Points (SP) to unlock new apprentices.
 * **Win Condition:** Purchase the **Ultimate Skill (3000 SP)** to destroy the Dark Evil Wizard.
 * **Loss Condition:** Enemy attacks drain your SP pool down to **`0 SP`**, destroying the fortress (Game Over).
 
@@ -34,7 +34,7 @@ Features are in categories:
   * **Troop Inspector Panel**: An on-screen panel displaying selected troop name, tier, and combat stats.
 * **1.4 Apprentice Non-Death Rule `[APPROVED]`**: Once placed on the battlefield, apprentices don't die. But can be locked if they aren't in the right milestone. They remain on the field to attack enemies continually.
 * **1.5 Reserve Bench Placement `[ADDITIONAL]`**: A 5-slot sliding drawer (`B` hotkey or HUD button) where recruits can be hired directly (20 SP), deployed to the battlefield, or recalled/benched from the field (preserving level, branch, Super status, and combat stats, and clearing active Imaginary walls). While benched, each unit generates a **0.1 SP/s** reserve trickle during active waves, capped at **0.5 SP/s** for a full bench.
-* **1.6 Field Apprentice Upgrades `[REQUIRED]`**: You can upgrade apprentices directly on the battlefield by paying their upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after unlocking the branch path in the skill tree (1 tree token for Lvl 1, 2 tree tokens for Lvl 2).
+* **1.6 Field Apprentice Upgrades `[REQUIRED]`**: You can upgrade apprentices directly on the battlefield by paying their upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after unlocking the branch path in the skill tree (25 SP for Lvl 1, 50 SP for Lvl 2).
 
 ### 2. Pathing & Navigation System
 * **2.1 Grid Paths & Edge Spawning `[REQUIRED]`**: Enemies spawn at the edge of the map and walk along grid paths toward the fortress in the centre.
@@ -70,11 +70,6 @@ Features are in categories:
 * **5.4 Benched Apprentice Passive Generation `[ADDITIONAL]`**: Each benched unit generates **0.1 SP/s** during an active wave, capped at **0.5 SP/s** for a full five-slot bench. The reserve trickle cannot scale with enemy kills or wave rewards.
 * **5.5 Milestone Unlocks & Thresholds `[ADDITIONAL]`**: The fortress SP pool is a progress meter which unlocks milestones at 100 SP (Level 0 Recruit), 250 SP (Level 1 Apprentice), 650 SP (Level 2 Veteran), 1100 SP (Level 3 Master), and 3000 SP (Ultimate Skill).
 * **5.6 Milestone Re-Locking & Regression `[ADDITIONAL]`**: If an attack puts your SP pool below an active milestone, that tier in the skill tree locks again until you regain enough SP to reach the milestone threshold.
-* **5.7 Tree Token Currency `[ADDITIONAL]`**:
-  * **Purpose:** Tree Tokens are used to unlock paths on the skill tree.
-  * **Starting Balance and Wave Reward** The game begins with 0 tree tokens. Every wave beaten rewards the player with 1 tree token.
-  * **Path Purchases:** The skill tree has 4 different branches for the 4 different tower types. A level 1 upgrade costs 1 tree token. A level 2 upgrade costs 2 tree tokens.
-  * **HUD Feedback:** Both the battlefield HUD and skill-tree window show the number of tree tokens that the player has. The paths on the skill tree state how many tree tokens are required to purchase them.
 
 ### 6. Game Objectives & Views
 * **6.1 Dual-View Gameplay `[ADDITIONAL]`**: The player does not control a character. The gameplay alternates between Battlefield View (watch incoming enemy waves, place apprentices, build barriers, combine units, protect fortress) and Skill Tree View (spend SP to unlock new apprentices; automatically initialized at startup if missing from the scene).
