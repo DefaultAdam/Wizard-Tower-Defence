@@ -68,11 +68,11 @@ public class TutorialManager : MonoBehaviour
         {
             NextTutorialStep();
         }
-        else if (currentTutorialStep == 14 && CountSuperTowersOnField() >= 2)
+        else if (currentTutorialStep == 15 && CountSuperTowersOnField() >= 2)
         {
             NextTutorialStep();
         }
-        else if (currentTutorialStep == 16 && enemySpawned && activeEnemyTutorial == null)
+        else if (currentTutorialStep == 17 && enemySpawned && activeEnemyTutorial == null)
         {
             enemySpawned = false;
             NextTutorialStep();
@@ -157,18 +157,22 @@ public class TutorialManager : MonoBehaviour
         else if (currentTutorialStep == 14)
         {
             SpawnBattlefieldMasters();
-            tutorialUI.ShowTutorialStep("Step 10: Battlefield Super Fusion", "Click on one of the 3 purple magic masters on the map, click the fuse button, select the other 2, click the fuse button again, then place it on a green 2x2 area.", false);
+            tutorialUI.ShowTutorialStep("Step 10: Battlefield Super Fusion", "Battlefield fusion combines 3 matching Level 3 units that are within a 3x3 grid. Click next to try it out.", true);
         }
         else if (currentTutorialStep == 15)
         {
-            tutorialUI.ShowTutorialStep("Battlefield Fusion Complete!", "You now know both bench and battlefield super fusion! Click Next to continue.", true);
+            tutorialUI.ShowTutorialStep("Step 10: Battlefield Super Fusion", "Click one of the 3 purple magic masters on the map, click fuse, select the other 2, click fuse again, then place it on a green 2x2 area.", false);
         }
         else if (currentTutorialStep == 16)
+        {
+            tutorialUI.ShowTutorialStep("Battlefield Fusion Complete!", "You now know both bench and battlefield super fusion! Click next to continue.", true);
+        }
+        else if (currentTutorialStep == 17)
         {
             tutorialUI.ShowTutorialStep("Step 11: Super Apprentices in Action", "A difficult enemy is coming down the path! Watch your Super Apprentices crush it.", false);
             SpawnTutorialEnemy(gruntPrefab, 120.00f);
         }
-        else if (currentTutorialStep == 17)
+        else if (currentTutorialStep == 18)
         {
             tutorialUI.ShowTutorialStep("Tutorial Complete!", "You now know all the basics of the game. Reaching 3000 SP in a real game allows you to defeat the Dark Evil Wizard and win the game. Click Menu to return to the Main Menu.", false);
         }
