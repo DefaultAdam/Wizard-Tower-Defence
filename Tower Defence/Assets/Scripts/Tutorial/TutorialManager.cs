@@ -72,6 +72,11 @@ public class TutorialManager : MonoBehaviour
         {
             NextTutorialStep();
         }
+        else if (currentTutorialStep == 16 && enemySpawned && activeEnemyTutorial == null)
+        {
+            enemySpawned = false;
+            NextTutorialStep();
+        }
     }
 
     void NextTutorialStep()
@@ -157,6 +162,15 @@ public class TutorialManager : MonoBehaviour
         else if (currentTutorialStep == 15)
         {
             tutorialUI.ShowTutorialStep("Battlefield Fusion Complete!", "You now know both bench and battlefield super fusion! Click Next to continue.", true);
+        }
+        else if (currentTutorialStep == 16)
+        {
+            tutorialUI.ShowTutorialStep("Step 11: Super Apprentices in Action", "A difficult enemy is coming down the path! Watch your Super Apprentices crush it.", false);
+            SpawnTutorialEnemy(gruntPrefab, 120.00f);
+        }
+        else if (currentTutorialStep == 17)
+        {
+            tutorialUI.ShowTutorialStep("Tutorial Complete!", "You now know all the basics of the game. Reaching 3000 SP in a real game allows you to defeat the Dark Evil Wizard and win the game. Click Menu to return to the Main Menu.", false);
         }
     }
 
