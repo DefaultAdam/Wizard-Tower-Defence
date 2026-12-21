@@ -13,7 +13,7 @@ public class GridSelector : MonoBehaviour
     public int placementCost = 20; // recruit placement cost
     public GameObject veteranPrefab; // veteran tower prefab
     public int veteranCost = 150; // veteran placement cost
-    public int veteranUnlockSP = 350; // sp milestone needed to unlock veteran
+    public int veteranUnlockSP = 650; // sp milestone needed to unlock veteran
     public int selectedTroopIndex = 0; // selected troop index 0 for recruit 1 for veteran
     public int maxTowers = 5; // current maximum allowed towers
 
@@ -116,7 +116,7 @@ public class GridSelector : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.X))
+        if (PlayerControls.IsDown(ControlAction.BenchTower))
         {
             Tower target = selectedTower != null ? selectedTower : hoveredTower;
             if (target != null)
@@ -125,7 +125,7 @@ public class GridSelector : MonoBehaviour
             }
         }
 
-        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetMouseButtonDown(1))
         {
             CancelPlacement();
             ClearSelection();
@@ -858,7 +858,7 @@ public class GridSelector : MonoBehaviour
         if (cost > 0)
         {
             HUD.instance.DeductSP(cost);
-            HUD.instance.ShowDeduction(cost);
+            FloatingText.SpawnWorld(center + Vector3.up * 1.2f, "-" + cost + " SP", new Color(1f, 0.35f, 0.3f), 1.1f);
         }
         else if (deployingSlotIndex >= 0 && ReserveBench.instance != null)
         {

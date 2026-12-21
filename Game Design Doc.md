@@ -8,8 +8,8 @@
 * **Story:** The Dark Evil Wizard tries to take over the fortress. The White Wizard defends the fortress using trained magic apprentices.
 * **Control Style:** The player does not control a character directly. Gameplay alternates between two views:
   1. **Battlefield View:** Watch incoming enemy waves, place apprentices, build barriers, combine units, and protect the fortress.
-  2. **Skill Tree View:** Spend Tree Tokens to unlock apprentice specialisation paths after you have reached their SP milestones.
-* **Win Condition:** Purchase the **Ultimate Skill (500 SP)** to destroy the Dark Evil Wizard.
+  2. **Skill Tree View:** Spend Skill Points (SP) to unlock new apprentices.
+* **Win Condition:** Purchase the **Ultimate Skill (3000 SP)** to destroy the Dark Evil Wizard.
 * **Loss Condition:** Enemy attacks drain your SP pool down to **`0 SP`**, destroying the fortress (Game Over).
 
 ---
@@ -33,13 +33,13 @@ Features are in categories:
   * **Live Recruit Counter**: An on-screen HUD counter tracking active placed apprentices against the maximum placement limit.
   * **Troop Inspector Panel**: An on-screen panel displaying selected troop name, tier, and combat stats.
 * **1.4 Apprentice Non-Death Rule `[APPROVED]`**: Once placed on the battlefield, apprentices don't die. But can be locked if they aren't in the right milestone. They remain on the field to attack enemies continually.
-* **1.5 Reserve Bench Placement `[ADDITIONAL]`**: A 5-slot sliding drawer (`B` hotkey or HUD button) where recruits can be hired directly (20 SP), deployed to the battlefield, or recalled/benched from the field (preserving level, branch, Super status, and combat stats, and clearing active Imaginary walls). While benched, each unit generates $1.5\times$ kill value in passive SP on every enemy kill during active waves.
+* **1.5 Reserve Bench Placement `[ADDITIONAL]`**: A 5-slot sliding drawer (`B` hotkey or HUD button) where recruits can be hired directly (20 SP), deployed to the battlefield, or recalled/benched from the field (preserving level, branch, Super status, and combat stats, and clearing active Imaginary walls). While benched, each unit generates a **0.1 SP/s** reserve trickle during active waves, capped at **0.5 SP/s** for a full bench.
 * **1.6 Field Apprentice Upgrades `[REQUIRED]`**: You can upgrade apprentices directly on the battlefield by paying their upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after unlocking the branch path in the skill tree (25 SP for Lvl 1, 50 SP for Lvl 2).
 
 ### 2. Pathing & Navigation System
 * **2.1 Grid Paths & Edge Spawning `[REQUIRED]`**: Enemies spawn at the edge of the map and walk along grid paths toward the fortress in the centre.
   * **3 Distinct Lanes & Scaled Layouts**: Three structured spawn lanes (Left, Top, and Right paths) with dedicated Small, Medium, and Large path layouts that scale with the selected map size, framed by a Dungeon environment (`DungeonTiles` with perimeter walls, towers, and props).
-* **2.2 Fortress Breach & Attack Damage `[REQUIRED]`**: When an enemy reaches the fortress, it does attack damage directly against the SP pool and dies immediately.
+* **2.2 Fortress Breach & Attack Damage `[REQUIRED]`**: When an enemy reaches the fortress, it does attack damage directly against the SP pool and dies immediately. Breach damage scales with the wave (`base * (1 + 0.25 * (wave - 1))`) and difficulty, so a large SP pool still carries risk.
 * **2.3 Obstacle & Roadblock Interactions `[ADDITIONAL]`**: Imaginary walls are physical roadblocks placed on path cells (1 active wall per troop). Enemies stop `0.6` cells in front and deal `25 DPS` until the wall breaks (shrinking as it takes damage) or expires before continuing toward the fortress. While blocked, Disrupt enemies take `20 DPS` from the wall.
 
 ### 3. Combat, Spells & 4 Magic Specialiations
@@ -57,30 +57,26 @@ Features are in categories:
 * **3.8 Area of Effect Splash Combat `[REQUIRED]`**: Level 2 Veterans throw boulders dealing area of effect splash damage (2.0 to 2.5 radius, 50% splash damage).
 
 ### 4. Enemy Archetypes & Attack Damage
-* **4.1 Grunt Archetype `[REQUIRED]`**: Standard infantry that attacks in groups, dealing 8 SP attack damage to the fortress.
-* **4.2 Sprint Archetype `[REQUIRED]`**: Fast runner that runs quickly across the path toward the fortress, dealing 5 SP attack damage to the fortress (starts from wave 3).
-* **4.3 Disrupt Archetype `[ADDITIONAL]`**: Anti-magic specialist that counters magic energy, dealing 12 SP attack damage to the fortress.
-* **4.4 Juggernaut Archetype `[REQUIRED]`**: Heavily armoured tank with massive health, dealing 25 SP attack damage to the fortress (starts from wave 5).
+* **4.1 Grunt Archetype `[REQUIRED]`**: Standard infantry that attacks in groups, dealing 8 base SP attack damage to the fortress.
+* **4.2 Sprint Archetype `[REQUIRED]`**: Fast runner that runs quickly across the path toward the fortress, dealing 5 base SP attack damage to the fortress (starts from wave 3).
+* **4.3 Disrupt Archetype `[ADDITIONAL]`**: Anti-magic specialist that counters magic energy, dealing 12 base SP attack damage to the fortress.
+* **4.4 Juggernaut Archetype `[REQUIRED]`**: Heavily armoured tank with massive health, dealing 25 base SP attack damage to the fortress (starts from wave 6).
+* **4.5 Compounding Health Scaling `[REQUIRED]`**: Every enemy gains its flat health increase each scaling wave, then multiplies total health by **1.07x** per scaling wave. Flat growth keeps the opening waves readable; compounding growth lets late waves outpace a fixed tower line.
 
 ### 5. SP Economy & Fortress Health Pool
 * **5.1 Dual-Function Energy Pool `[APPROVED]`**: Skill Points (SP) are the currency pool, and health of the fortress.
 * **5.2 Base SP & Kill SP `[REQUIRED]`**: Starting base health depends on difficulty (150 SP Easy, 100 SP Medium, 60 SP Hard); enemy kills award SP (+SP per kill).
 * **5.3 Fortress Attack Deductions `[REQUIRED]`**: When enemies attack the fortress, they deduct SP directly from the pool (Sprint $-5$, Grunt $-8$, Disrupt $-12$, Juggernaut $-25$).
-* **5.4 Benched Apprentice Passive Generation `[ADDITIONAL]`**: Each benched unit awards $\text{Round}(\text{baseKillReward} \times 1.5)$ passive SP on every enemy kill during an active wave, accelerating milestone progression and funding upgrades.
-* **5.5 Milestone Unlocks & Thresholds `[ADDITIONAL]`**: The fortress SP pool is a progress meter which unlocks milestones at 100 SP (Level 0 Recruit), 250 SP (Level 1 Apprentice), 350 SP (Level 2 Veteran), 400 SP (Level 3 Master), and 500 SP (Ultimate Skill).
+* **5.4 Benched Apprentice Passive Generation `[ADDITIONAL]`**: Each benched unit generates **0.1 SP/s** during an active wave, capped at **0.5 SP/s** for a full five-slot bench. The reserve trickle cannot scale with enemy kills or wave rewards.
+* **5.5 Milestone Unlocks & Thresholds `[ADDITIONAL]`**: The fortress SP pool is a progress meter which unlocks milestones at 100 SP (Level 0 Recruit), 250 SP (Level 1 Apprentice), 650 SP (Level 2 Veteran), 1100 SP (Level 3 Master), and 3000 SP (Ultimate Skill).
 * **5.6 Milestone Re-Locking & Regression `[ADDITIONAL]`**: If an attack puts your SP pool below an active milestone, that tier in the skill tree locks again until you regain enough SP to reach the milestone threshold.
-* **5.7 Tree Token Currency `[ADDITIONAL]`**:
-  * **Purpose:** Tree Tokens are used to unlock paths on the skill tree.
-  * **Starting Balance and Wave Reward** The game begins with 0 tree tokens. Every wave beaten rewards the player with 1 tree token.
-  * **Path Purchases:** The skill tree has 4 different branches for the 4 different tower types. A level 1 upgrade costs 1 tree token. A level 2 upgrade costs 2 tree tokens.
-  * **HUD Feedback:** Both the battlefield HUD and skill-tree window show the number of tree tokens that the player has. The paths on the skill tree state how many tree tokens are required to purchase them.
 
 ### 6. Game Objectives & Views
 * **6.1 Dual-View Gameplay `[ADDITIONAL]`**: The player does not control a character. The gameplay alternates between Battlefield View (watch incoming enemy waves, place apprentices, build barriers, combine units, protect fortress) and Skill Tree View (spend SP to unlock new apprentices; automatically initialized at startup if missing from the scene).
-* **6.2 Win Condition `[ADDITIONAL]`**: Purchase the Ultimate Skill (500 SP) to destroy the Dark Evil Wizard and win the game.
+* **6.2 Win Condition `[ADDITIONAL]`**: Purchase the Ultimate Skill (3000 SP) to destroy the Dark Evil Wizard and win the game.
 * **6.3 Loss Condition `[REQUIRED]`**: Enemy attacks decrease the SP pool down to 0 SP, which destroys the fortress and ends the game.
-* **6.4 Pause and Restart Controls `[REQUIRED]`**: Escape toggles the pause menu, and R restarts the game immediately.
-* **6.5 Difficulty & Map Size Selection HUD `[ADDITIONAL]`**: The game starts paused until the player confirms a difficulty (Easy: 150 SP / 80 base HP / 4s wave timer; Medium: 100 SP / 100 base HP / 3s wave timer; Hard: 60 SP / 130 base HP / 2s wave timer) and one of 3 difficulty-specific map size presets (`40x24`/`50x30`/`60x36` on Easy, `45x26`/`50x30`/`55x34` on Medium, `38x22`/`50x30`/`65x40` on Hard), dynamically resizing the grid, clipping dungeon floor/path tiles, and framing the camera.
+* **6.4 Pause and Restart Controls `[REQUIRED]`**: Escape toggles the pause menu, and holding R for 1 second returns to the main menu. Keyboard controls are rebindable from the main menu Settings screen. F toggles 1x and 2x game speed, and the HUD also provides a speed button.
+* **6.5 Difficulty & Map Size Selection HUD `[ADDITIONAL]`**: The game starts paused until the player confirms a difficulty (Easy: 150 SP / 0.85x enemy HP and breach damage / 4s wave timer; Medium: 100 SP / 1.0x enemy HP and breach damage / 3s wave timer; Hard: 60 SP / 1.2x enemy HP and breach damage / 2s wave timer) and one of 3 difficulty-specific map size presets (`40x24`/`50x30`/`60x36` on Easy, `45x26`/`50x30`/`55x34` on Medium, `38x22`/`50x30`/`65x40` on Hard), dynamically resizing the grid, clipping dungeon floor/path tiles, and framing the camera.
 
 ---
 
@@ -114,4 +110,4 @@ flowchart TD
 ```
 
 ### 2-Week Feasibility Statement
-By focusing on these core features, the prototype includes the essential gameplay systems to prove controls, pathing, combat, economy, and progression within the 2-week CW1 window (~12 hours of development effort per member). All advanced systems from the implementation plan including $1.5\times$ bench passive generation, 3-to-1 Super Fusion ($6\times$ power), and other ways of progression are reserved for the final game (CW2).
+By focusing on these core features, the prototype includes the essential gameplay systems to prove controls, pathing, combat, economy, and progression within the 2-week CW1 window (~12 hours of development effort per member). All advanced systems from the implementation plan including the capped bench reserve trickle, 3-to-1 Super Fusion ($6\times$ power), and other ways of progression are reserved for the final game (CW2).

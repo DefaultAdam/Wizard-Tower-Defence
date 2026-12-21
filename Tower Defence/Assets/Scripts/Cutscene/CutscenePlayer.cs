@@ -74,11 +74,19 @@ public class CutscenePlayer : MonoBehaviour
         slideIndex++;
         slideTimer = 0f; // new slide gets the full 10 seconds, whether it was tapped or timed out
 
-        // last slide done, unpause back to whatever speed it was before
+        // last slide done, restore pause state and the currently selected game speed
         if (slideIndex >= slides.Count)
         {
             isPlaying = false;
-            Time.timeScale = timeScaleBefore;
+
+            if (GameManager.instance != null && timeScaleBefore != 0f)
+            {
+                GameManager.instance.ApplyTimeScale();
+            }
+            else
+            {
+                Time.timeScale = timeScaleBefore;
+            }
         }
     }
 

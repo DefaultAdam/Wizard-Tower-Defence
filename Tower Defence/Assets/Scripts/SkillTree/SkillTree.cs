@@ -4,20 +4,19 @@ using UnityEngine;
 public class SkillTree : MonoBehaviour
 {
     public static SkillTree instance; // static reference to skill tree
-    public int TreeTokens = 0; // current tree token balance
 
     public static readonly Branch[] branches = { Branch.Physical, Branch.Mechanic, Branch.Magic, Branch.Imaginary }; // all specialisation branches
 
     public int apprenticeUnlockSP = 250; // sp milestone needed to unlock level 1 apprentices
-    public int apprenticePathTokenCost = 1; // tree tokens needed to unlock an apprentice path
+    public int apprenticePathCost = 25; // sp cost to unlock apprentice path in skill tree
     public int apprenticeUpgradeCost = 100; // fee to upgrade recruit to level 1 apprentice
-    public int veteranUnlockSP = 350; // sp milestone needed to unlock level 2 veterans
-    public int veteranPathTokenCost = 2; // tree tokens needed to unlock a veteran path
+    public int veteranUnlockSP = 650; // sp milestone needed to unlock level 2 veterans
+    public int veteranPathCost = 50; // sp cost to unlock veteran path in skill tree
     public int veteranUpgradeCost = 150; // fee to upgrade apprentice to level 2 veteran
 
     private bool[] apprenticeUnlocked = new bool[5]; // unlocked apprentice paths indexed by branch
     private bool[] veteranUnlocked = new bool[5]; // unlocked veteran paths indexed by branch
-    public int masterUnlockSP = 400; // sp milestone needed to unlock level 3 masters
+    public int masterUnlockSP = 1100; // sp milestone needed to unlock level 3 masters
     public int masterUpgradeCost = 200; // fee to upgrade veteran to level 3 master
 
     public Color recruitColour = Color.white; // colour for level 0 recruits
@@ -30,23 +29,6 @@ public class SkillTree : MonoBehaviour
     void Awake()
     {
         instance = this;
-        TreeTokens = 0;
-    }
-
-    public void AwardTreeToken()
-    {
-        TreeTokens++;
-    }
-
-    public bool TrySpendTreeTokens(int amount)
-    {
-        if (amount <= 0 || TreeTokens < amount)
-        {
-            return false;
-        }
-
-        TreeTokens = TreeTokens - amount;
-        return true;
     }
 
     // get current sp from hud
@@ -81,16 +63,17 @@ public class SkillTree : MonoBehaviour
         return 0;
     }
 
-    public int GetPathTokenCost(int level)
+    // get sp required for unlocking a level path in the skill tree
+    public int GetPathCost(int level)
     {
         if (level == 1)
         {
-            return apprenticePathTokenCost;
+            return apprenticePathCost;
         }
 
         if (level == 2)
         {
-            return veteranPathTokenCost;
+            return veteranPathCost;
         }
 
         return 0;
@@ -151,25 +134,17 @@ public class SkillTree : MonoBehaviour
             return false;
         }
 
-        int tokenCost = GetPathTokenCost(level);
-        string tokenName = "tree tokens";
-
-        if (tokenCost == 1)
+        if (GetCurrentSP() < GetPathCost(level))
         {
-            tokenName = "tree token";
-        }
-
-        if (TreeTokens < tokenCost)
-        {
-            reason = "Needs " + tokenCost + " " + tokenName;
+            reason = "Not enough SP";
             return false;
         }
 
-        reason = "Unlock: " + tokenCost + " " + tokenName;
+        reason = "Unlock: " + GetPathCost(level) + " SP";
         return true;
     }
 
-    // spend tree tokens to unlock a skill tree path
+    // spend SP to unlock skill tree path
     public bool TryUnlockPath(Branch branch, int level)
     {
         string reason;
@@ -179,11 +154,12 @@ public class SkillTree : MonoBehaviour
             return false;
         }
 
-        int cost = GetPathTokenCost(level);
+        int cost = GetPathCost(level);
 
-        if (!TrySpendTreeTokens(cost))
+        if (HUD.instance != null)
         {
-            return false;
+            HUD.instance.DeductSP(cost);
+            FloatingText.SpawnScreen(Input.mousePosition, "-" + cost + " SP", new Color(1f, 0.35f, 0.3f), 1.1f);
         }
 
         if (level == 1)
@@ -299,7 +275,7 @@ public class SkillTree : MonoBehaviour
         if (HUD.instance != null)
         {
             HUD.instance.DeductSP(cost);
-            HUD.instance.ShowDeduction(cost);
+            FloatingText.SpawnWorld(tower.transform.position + Vector3.up * 0.9f, "-" + cost + " SP", new Color(1f, 0.35f, 0.3f), 1f);
         }
 
         if (targetLevel == 1)
@@ -328,6 +304,12 @@ public class SkillTree : MonoBehaviour
         {
             tower.UpgradeToMaster(null);
         }
+
+        // show the upgrade on the board, a colour burst plus the new troop name
+        Color branchColour = tower.GetBranchColour();
+        FloatingText.SpawnWorld(tower.transform.position + Vector3.up * 1.6f, tower.GetTroopName(), branchColour, 1.1f);
+        BoltImpact.Spawn(tower.transform.position + Vector3.up * 0.6f, branchColour, 1.4f, 10, 0.4f);
+        tower.PlayUpgradePop();
 
         return true;
     }

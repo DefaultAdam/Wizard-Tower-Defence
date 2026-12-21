@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -13,7 +14,14 @@ public class MainMenu : MonoBehaviour
     private Font font;
     private GameObject mainPanel;
     private GameObject settingsPanel;
+    private GameObject controlsPanel;
     private GameObject creditsPanel;
+    private Text controlsStatusText;
+    private readonly Dictionary<ControlAction, Text> controlKeyTexts =
+        new Dictionary<ControlAction, Text>();
+    private bool isRebinding;
+    private ControlAction rebindAction;
+    private int rebindStartFrame;
 
     void Awake()
     {
@@ -26,13 +34,68 @@ public class MainMenu : MonoBehaviour
 
         mainPanel = CreatePanel(canvas, "MainPanel");
         settingsPanel = CreatePanel(canvas, "SettingsPanel");
+        controlsPanel = CreatePanel(canvas, "ControlsPanel");
         creditsPanel = CreatePanel(canvas, "CreditsPanel");
 
         BuildMainPanel();
         BuildSettingsPanel();
+        BuildControlsPanel();
         BuildCreditsPanel();
 
         ShowPanel(mainPanel);
+    }
+
+    // capture the next keyboard key while a controls row is waiting for a rebind
+    void Update()
+    {
+        if (!isRebinding || Time.frameCount <= rebindStartFrame)
+        {
+            return;
+        }
+
+        if (controlsPanel == null || !controlsPanel.activeInHierarchy)
+        {
+            CancelRebind();
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            CancelRebind();
+            SetControlsStatus("Rebind cancelled.", new Color(0.85f, 0.85f, 0.9f));
+            return;
+        }
+
+        for (int i = 0; i < PlayerControls.AllKeyCodes.Length; i++)
+        {
+            KeyCode key = PlayerControls.AllKeyCodes[i];
+
+            if (!PlayerControls.IsBindableKey(key) || !Input.GetKeyDown(key))
+            {
+                continue;
+            }
+
+            string error;
+            ControlAction action = rebindAction;
+
+            if (PlayerControls.TrySetKey(action, key, out error))
+            {
+                isRebinding = false;
+                RefreshControlKeyLabels();
+                SetControlsStatus(
+                    PlayerControls.GetActionLabel(action) + " set to " + PlayerControls.GetKeyLabel(key) + ".",
+                    new Color(0.35f, 0.9f, 0.45f)
+                );
+            }
+            else
+            {
+                isRebinding = false;
+                RefreshControlKeyLabels();
+                SetControlsStatus(error, new Color(0.95f, 0.4f, 0.35f));
+            }
+
+            return;
+        }
     }
 
     void BuildMainPanel()
@@ -48,8 +111,116 @@ public class MainMenu : MonoBehaviour
     void BuildSettingsPanel()
     {
         CreateText(settingsPanel.transform, "Settings", 80, new Vector2(0f, 250f), Color.white);
-        CreateText(settingsPanel.transform, "Work in progress", 48, new Vector2(0f, 40f), new Color(0.85f, 0.85f, 0.9f));
+        CreateText(
+            settingsPanel.transform,
+            "View and change your keyboard controls",
+            30,
+            new Vector2(0f, 100f),
+            new Color(0.85f, 0.85f, 0.9f)
+        );
+        CreateButton(settingsPanel.transform, "Controls", new Vector2(0f, 10f), OpenControls);
         CreateButton(settingsPanel.transform, "Back", new Vector2(0f, -200f), OpenMain);
+    }
+
+    void BuildControlsPanel()
+    {
+        CreateText(controlsPanel.transform, "Controls", 80, new Vector2(0f, 330f), Color.white);
+        CreateText(
+            controlsPanel.transform,
+            "Click Change, then press any key. Esc cancels.",
+            26,
+            new Vector2(0f, 278f),
+            new Color(0.85f, 0.85f, 0.9f)
+        );
+
+        float rowY = 220f;
+
+        for (int i = 0; i < PlayerControls.AllActions.Length; i++)
+        {
+            ControlAction action = PlayerControls.AllActions[i];
+
+            Text actionText = CreateText(
+                controlsPanel.transform,
+                PlayerControls.GetActionLabel(action),
+                30,
+                new Vector2(-450f, rowY),
+                Color.white
+            );
+            actionText.alignment = TextAnchor.MiddleLeft;
+            actionText.rectTransform.sizeDelta = new Vector2(600f, 46f);
+
+            Text keyText = CreateText(
+                controlsPanel.transform,
+                PlayerControls.GetKeyLabel(action),
+                30,
+                new Vector2(80f, rowY),
+                new Color(0.55f, 0.85f, 1f)
+            );
+            keyText.rectTransform.sizeDelta = new Vector2(220f, 46f);
+            controlKeyTexts[action] = keyText;
+
+            CreateButton(
+                controlsPanel.transform,
+                "Change",
+                new Vector2(420f, rowY),
+                new Vector2(150f, 46f),
+                24,
+                delegate { BeginRebind(action); }
+            );
+
+            rowY -= 56f;
+        }
+
+        CreateFixedControlRow(controlsPanel.transform, "Select / Place", "Left Click", rowY);
+        rowY -= 56f;
+        CreateFixedControlRow(controlsPanel.transform, "Cancel Placement / Selection", "Right Click", rowY);
+
+        controlsStatusText = CreateText(
+            controlsPanel.transform,
+            "",
+            24,
+            new Vector2(0f, -285f),
+            new Color(0.85f, 0.85f, 0.9f)
+        );
+
+        CreateButton(
+            controlsPanel.transform,
+            "Reset Defaults",
+            new Vector2(-240f, -365f),
+            new Vector2(380f, 64f),
+            26,
+            ResetControls
+        );
+        CreateButton(
+            controlsPanel.transform,
+            "Back",
+            new Vector2(240f, -365f),
+            new Vector2(380f, 64f),
+            26,
+            CloseControls
+        );
+    }
+
+    void CreateFixedControlRow(Transform parent, string actionLabel, string keyLabel, float rowY)
+    {
+        Text actionText = CreateText(
+            parent,
+            actionLabel,
+            30,
+            new Vector2(-450f, rowY),
+            new Color(0.75f, 0.75f, 0.8f)
+        );
+        actionText.alignment = TextAnchor.MiddleLeft;
+        actionText.rectTransform.sizeDelta = new Vector2(600f, 46f);
+
+        Text keyText = CreateText(
+            parent,
+            keyLabel,
+            30,
+            new Vector2(80f, rowY),
+            new Color(0.7f, 0.7f, 0.75f)
+        );
+        keyText.rectTransform.sizeDelta = new Vector2(220f, 46f);
     }
 
     void BuildCreditsPanel()
@@ -84,6 +255,20 @@ public class MainMenu : MonoBehaviour
         ShowPanel(settingsPanel);
     }
 
+    void OpenControls()
+    {
+        CancelRebind();
+        RefreshControlKeyLabels();
+        SetControlsStatus("", new Color(0.85f, 0.85f, 0.9f));
+        ShowPanel(controlsPanel);
+    }
+
+    void CloseControls()
+    {
+        CancelRebind();
+        ShowPanel(settingsPanel);
+    }
+
     void OpenCredits()
     {
         ShowPanel(creditsPanel);
@@ -91,9 +276,79 @@ public class MainMenu : MonoBehaviour
 
     void ShowPanel(GameObject panel)
     {
+        if (panel != controlsPanel)
+        {
+            CancelRebind();
+        }
+
         mainPanel.SetActive(panel == mainPanel);
         settingsPanel.SetActive(panel == settingsPanel);
+        controlsPanel.SetActive(panel == controlsPanel);
         creditsPanel.SetActive(panel == creditsPanel);
+    }
+
+    void BeginRebind(ControlAction action)
+    {
+        rebindAction = action;
+        isRebinding = true;
+        rebindStartFrame = Time.frameCount + 1;
+        SetControlsStatus(
+            "Press a key for " + PlayerControls.GetActionLabel(action) + ". Esc cancels.",
+            new Color(1f, 0.85f, 0.3f)
+        );
+        RefreshControlKeyLabels();
+    }
+
+    void CancelRebind()
+    {
+        if (!isRebinding)
+        {
+            return;
+        }
+
+        isRebinding = false;
+        RefreshControlKeyLabels();
+    }
+
+    void ResetControls()
+    {
+        CancelRebind();
+        PlayerControls.ResetToDefaults();
+        RefreshControlKeyLabels();
+        SetControlsStatus("Default controls restored.", new Color(0.35f, 0.9f, 0.45f));
+    }
+
+    void RefreshControlKeyLabels()
+    {
+        foreach (KeyValuePair<ControlAction, Text> pair in controlKeyTexts)
+        {
+            if (pair.Value == null)
+            {
+                continue;
+            }
+
+            if (isRebinding && pair.Key == rebindAction)
+            {
+                pair.Value.text = "Press a key...";
+                pair.Value.color = new Color(1f, 0.85f, 0.3f);
+            }
+            else
+            {
+                pair.Value.text = PlayerControls.GetKeyLabel(pair.Key);
+                pair.Value.color = new Color(0.55f, 0.85f, 1f);
+            }
+        }
+    }
+
+    void SetControlsStatus(string message, Color colour)
+    {
+        if (controlsStatusText == null)
+        {
+            return;
+        }
+
+        controlsStatusText.text = message;
+        controlsStatusText.color = colour;
     }
 
     void EnsureEventSystem()
@@ -186,11 +441,23 @@ public class MainMenu : MonoBehaviour
 
     void CreateButton(Transform parent, string label, Vector2 position, UnityEngine.Events.UnityAction onClick)
     {
+        CreateButton(parent, label, position, new Vector2(420f, 80f), 40, onClick);
+    }
+
+    void CreateButton(
+        Transform parent,
+        string label,
+        Vector2 position,
+        Vector2 size,
+        int fontSize,
+        UnityEngine.Events.UnityAction onClick
+    )
+    {
         GameObject buttonObject = new GameObject(label + "Button", typeof(RectTransform));
         buttonObject.transform.SetParent(parent, false);
 
         RectTransform rect = buttonObject.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(420f, 80f);
+        rect.sizeDelta = size;
         rect.anchoredPosition = position;
 
         Image image = buttonObject.AddComponent<Image>();
@@ -200,6 +467,7 @@ public class MainMenu : MonoBehaviour
         button.targetGraphic = image;
         button.onClick.AddListener(onClick);
 
-        CreateText(buttonObject.transform, label, 40, Vector2.zero, Color.white);
+        Text buttonText = CreateText(buttonObject.transform, label, fontSize, Vector2.zero, Color.white);
+        buttonText.rectTransform.sizeDelta = size;
     }
 }

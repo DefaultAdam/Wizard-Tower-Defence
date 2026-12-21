@@ -25,6 +25,7 @@ public class Grid : MonoBehaviour
 
     public Material pathMaterial; // material for path tiles
     public Material groundMaterial; // material for ground tiles
+    public bool drawGridGizmos = false; // debug overlay showing colour coded path cells
 
     public Vector2Int fortressMin = new Vector2Int(23, 13); // fortress lower left corner
     public Vector2Int fortressMax = new Vector2Int(26, 16); // fortress upper right corner
@@ -344,6 +345,12 @@ public class Grid : MonoBehaviour
 
     private bool ContainsCell(Vector2Int[] path, Vector2Int position)
     {
+        // paths are built in awake so editor gizmos can run before they exist
+        if (path == null)
+        {
+            return false;
+        }
+
         foreach (Vector2Int pathPosition in path)
         {
             if (pathPosition == position)
@@ -387,6 +394,18 @@ public class Grid : MonoBehaviour
 
     private void OnDrawGizmos()
     {
+        // off by default so the debug overlay never covers the game view
+        if (!drawGridGizmos)
+        {
+            return;
+        }
+
+        // nothing to draw until awake builds the path arrays
+        if (leftPath == null || topPath == null || rightPath == null)
+        {
+            return;
+        }
+
         for (int x = 0; x < width; x++)
         {
             for (int y = 0; y < height; y++)

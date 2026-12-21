@@ -4,8 +4,8 @@
 * **Story:** The Dark Evil Wizard tries to take over the fortress. The White Wizard defends the fortress using trained magic apprentices.
 * **Control Style:** The player does not control a character directly. Gameplay alternates between two views:
   1. **Battlefield View:** Watch incoming enemy waves, place apprentices, build barriers, combine units, and protect the fortress.
-  2. **Skill Tree View:** Spend Tree Tokens to unlock apprentice specialisation paths after you have reached their SP milestones.
-* **Win Condition:** Purchase the **Ultimate Skill (500 SP)** to destroy the Dark Evil Wizard.
+  2. **Skill Tree View:** Spend Skill Points (SP) to unlock new apprentices.
+* **Win Condition:** Purchase the **Ultimate Skill (3000 SP)** to destroy the Dark Evil Wizard.
 * **Loss Condition:** Enemy attacks drain your SP pool down to **`0 SP`**, destroying the fortress (Game Over).
 
 ---
@@ -24,7 +24,7 @@
 
 ---
 
-## 2. The SP Economy, Tree Tokens & Flow Graph
+## 2. The SP Economy & Flow Graph
 
 Skill Points (SP) are the **currency pool, and health of the fortress**.
 
@@ -36,9 +36,9 @@ flowchart TD
         N0["0 SP\nFortress Falls\n(GAME OVER)"]
         N1["100 SP Base Buffer\nLevel 0 Recruit (20 SP)\n(Throws Stones)"]
         N2["250 SP Milestone\nLevel 1 Apprentice Tier\n(Fee: 100 SP)"]
-        N3["350 SP Milestone\nLevel 2 Veteran Tier\n(Fee: 150 SP)"]
-        N4["400 SP Milestone\nLevel 3 Master Tier\n(Fee: 200 SP & Fusion)"]
-        N5["500 SP Milestone\nUltimate Wizard Skill\n(WIN GAME)"]
+        N3["650 SP Milestone\nLevel 2 Veteran Tier\n(Fee: 150 SP)"]
+        N4["1100 SP Milestone\nLevel 3 Master Tier\n(Fee: 200 SP & Fusion)"]
+        N5["3000 SP Milestone\nUltimate Wizard Skill\n(WIN GAME)"]
 
         N0 <-->|"Advance / Regress"| N1
         N1 <-->|"Advance / Regress"| N2
@@ -66,7 +66,7 @@ flowchart TD
 flowchart TD
     subgraph Inflows ["SP Inflows (Earn SP)"]
         Kills["Enemy Kills on Battlefield (+SP per kill)"]
-        Bench["Benched Apprentices (1.5x kill reward per unit)"]
+        Bench["Benched Apprentices (0.1 SP/s each, 0.5 SP/s cap)"]
     end
 
     subgraph Pool ["Fortress SP Pool (100 Base)"]
@@ -85,7 +85,7 @@ flowchart TD
     end
 
     Kills -->|"+SP"| Fortress
-    Bench -->|"+1.5x SP"| Fortress
+    Bench -->|"+capped SP/s"| Fortress
     Fortress -.->|"Spend 20 SP"| Hire
     Fortress -.->|"Spend Fee"| Fee1
     Fee1 -.-> Fee2
@@ -100,26 +100,26 @@ flowchart TD
 
 ---
 
-### A. How You Gain SP & The $1.5\times$ Bench Generation
+### A. How You Gain SP & The Capped Bench Trickle
 
 1. **Recruit Placement Cost (Bench or Field):**
    * Placing any Level 0 Recruit costs **20 SP** (deducted from the fortress pool).
    * Starting SP depends on the selected difficulty (**150 SP** Easy, **100 SP** Medium default, **60 SP** Hard); hiring your first recruit on Medium leaves **80 SP** of fortress health.
-   * Placing a Level 2 Veteran directly costs **150 SP** (unlocked at 350 SP milestone).
+   * Placing a Level 2 Veteran directly costs **150 SP** (unlocked at 650 SP milestone).
    * **Placement Buffer Rule:** You cannot place a unit if remaining SP is less than or equal to the placement cost.
 2. **Enemy Kill Rewards vs. Bench Generation:**
-   * Keeping your recruit on the bench (5-slot sliding drawer, `B` hotkey) won't let you use them on the field, but each benched unit generates $\text{Round}(\text{baseKillReward} \times 1.5)$ passive SP on every enemy kill during active waves. How each enemy impacts SP pool/health:
+   * Keeping your recruit on the bench (5-slot sliding drawer, `B` hotkey) won't let you use them on the field, but each benched unit generates **0.1 SP/s** while a wave is active. The total is capped at **0.5 SP/s** for a full five-slot bench. This reserve trickle does not scale with enemy count or kill rewards. How each enemy impacts SP pool/health:
 
-| Enemy Archetype | Attack Penalty (Loss) | Kill SP Reward (Field) | Bench Generation ($1.5\times$ Kill Value) |
-| :--- | :---: | :---: | :---: |
-| **`Sprint`** (Fast runner) | **$-5$ SP** | **$+2$ SP** | **$+3$ SP** *(Clean integer)* |
-| **`Grunt`** (Standard swarmer) | **$-8$ SP** | **$+4$ SP** | **$+6$ SP** *(Clean integer)* |
-| **`Disrupt`** (Anti-magic) | **$-12$ SP** | **$+8$ SP** | **$+12$ SP** *(Clean integer)* |
-| **`Juggernaut`** (Heavy siege) | **$-25$ SP** | **$+20$ SP** | **$+30$ SP** *(Clean integer)* |
+| Enemy Archetype | Attack Penalty (Loss) | Kill SP Reward (Field) |
+| :--- | :---: | :---: |
+| **`Sprint`** (Fast runner) | **$-5$ SP** | **$+2$ SP** |
+| **`Grunt`** (Standard swarmer) | **$-8$ SP** | **$+4$ SP** |
+| **`Disrupt`** (Anti-magic) | **$-12$ SP** | **$+8$ SP** |
+| **`Juggernaut`** (Heavy siege) | **$-25$ SP** | **$+20$ SP** |
 
 * **The Strategic Element:**
-  * **On the field:** Recruits defend the path, preventing attacks.
-  * **On the bench:** Recruits benched generate **$1.5\times$** the total SP rewarded in that wave. This is used to accelerate reaching milestones and fund upgrades whilst not defending the path.
+  * **On the field:** Recruits defend the path, preventing attacks and earning full kill SP.
+  * **On the bench:** Units are safe and preserve upgrades, while a small capped trickle funds the next purchase. Field units remain the main SP source.
 
 ---
 
@@ -129,20 +129,20 @@ flowchart TD
 The fortress SP pool is a progress meter. When you achieve a new milestone you unlock the ability to train apprentices:
 * **100 SP (Starting Base):** Unlocks **Level 0 Recruit** (20 SP to place, throws stones).
 * **250 SP Pool:** Unlocks **Level 1 Apprentice** (Physical, Mechanic, Magic, Imaginary).
-* **350 SP Pool:** Unlocks **Level 2 Veteran** (+25% power and hit speed).
-* **400 SP Pool:** Unlocks **Level 3 Master** (+50% power and hit speed & unlocks 3-to-1 Super Fusion).
-* **500 SP Pool:** Unlocks the **Ultimate Skill** to defeat the Dark Evil Wizard and **Win the Game**.
+* **650 SP Pool:** Unlocks **Level 2 Veteran** (+25% power and hit speed).
+* **1100 SP Pool:** Unlocks **Level 3 Master** (+50% power and hit speed & unlocks 3-to-1 Super Fusion).
+* **3000 SP Pool:** Unlocks the **Ultimate Skill** to defeat the Dark Evil Wizard and **Win the Game**.
 
 #### 2. Small Apprentice Upgrade Fees (Deducted from Pool)
 Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgrade them:
 
 | Action / Tier | Prerequisite Pool | SP Cost / Fee | What It Unlocks |
 | :--- | :---: | :---: | :--- |
-| **Place Level 0 Recruit** | **100 SP Base** | **20 SP** | Deploy recruit to bench (passive SP) or field (stone-thrower). |
+| **Place Level 0 Recruit** | **100 SP Base** | **20 SP** | Deploy recruit to bench (reserve trickle) or field (stone-thrower). |
 | **Upgrade to Level 1** | **250 SP** | **100 SP** | **Specialisation:** Select one of 4 branches (*Physical, Mechanic, Magic, or Imaginary*). |
-| **Upgrade to Level 2** | **350 SP** | **150 SP** | **Veteran Status:** $+25\%$ spell damage and cast rate. |
-| **Upgrade to Level 3** | **400 SP** | **200 SP** | **Master Status:** $+50\%$ damage/area, and **unlocks 3-to-1 Super Fusion**. |
-| **Ultimate Skill** | **500 SP** | **Goal Met** | **Game Victory:** Casts the final spell that kills the Dark Evil Wizard. |
+| **Upgrade to Level 2** | **650 SP** | **150 SP** | **Veteran Status:** $+25\%$ spell damage and cast rate. |
+| **Upgrade to Level 3** | **1100 SP** | **200 SP** | **Master Status:** $+50\%$ damage/area, and **unlocks 3-to-1 Super Fusion**. |
+| **Ultimate Skill** | **3000 SP** | **Goal Met** | **Game Victory:** Casts the final spell that kills the Dark Evil Wizard. |
 
 ---
 
@@ -159,18 +159,9 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 
 ---
 
-### D. Tree Token Currency
-
-* **Purpose:** Tree Tokens are used to unlock paths on the skill tree.
-* **Starting Balance and Wave Reward** The game begins with 0 tree tokens. Every wave beaten rewards the player with 1 tree token.
-* **Path Purchases:** The skill tree has 4 different branches for the 4 different tower types. A level 1 upgrade costs 1 tree token. A level 2 upgrade costs 2 tree tokens.
-* **HUD Feedback:** Both the battlefield HUD and skill-tree window show the number of tree tokens that the player has. The paths on the skill tree state how many tree tokens are required to purchase them.
-
----
-
 ## 3. The 4 Apprentices
 
-### A. The 4 Level 1 Specialisations (Unlocked at 250 SP Milestone, 1 Tree Token Path Fee)
+### A. The 4 Level 1 Specialisations (Unlocked at 250 SP Milestone, 25 SP Path Fee)
 
 | Magic Type | Combat Role | Implemented Spell Behaviour | Best Strategic Use |
 | :--- | :--- | :--- | :--- |
@@ -180,9 +171,9 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 | **Imaginary** | Barrier Builder | Spawns physical walls `2` cells ahead of the target (1 active wall/troop; `100 HP` / `6s` CD / `8s` life at Lvl 1; `200 HP` / `4s` CD / `10s` life at Lvl 2+). | Blocking enemies (`25 DPS` to break) and absorbing attacks. |
 
 ### B. Apprentice Deployment Rules
-* **Bench:** Recruits wait in the 5-slot Reserve Bench (`B` hotkey). Units can be hired directly to the bench (20 SP), deployed to the field, or recalled from the field (preserving level, branch, Super status, and combat stats, and clearing active Imaginary walls). While benched, they generate $1.5\times$ passive SP per kill during active waves.
+* **Bench:** Recruits wait in the 5-slot Reserve Bench (`B` hotkey). Units can be hired directly to the bench (20 SP), deployed to the field, or recalled from the field (preserving level, branch, Super status, and combat stats, and clearing active Imaginary walls). While benched, they generate a capped **0.1 SP/s per unit** reserve trickle during active waves.
 * **Direct Placement:** You can place Level 0 recruits directly onto the battlefield for a 20 SP fee. They fight by throwing stones. Level 2 Veterans can also be placed directly for 150 SP once unlocked.
-* **Field Upgrades:** You can upgrade apprentices directly on the battlefield by paying their upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after reaching the SP milestone for the tier and unlocking the branch path in the skill tree (1 Tree Token for Lvl 1, 2 Tree Tokens for Lvl 2).
+* **Field Upgrades:** You can upgrade apprentices directly on the battlefield by paying their small upgrade fee (100 SP for Lvl 1, 150 SP for Lvl 2, 200 SP for Lvl 3) after unlocking the branch path in the skill tree (25 SP for Lvl 1, 50 SP for Lvl 2).
 * **Apprentice Limits:** There is a dynamic maximum limit of apprentices you can place on the battlefield that scales with waves (`Wave + 4`, up to 25).
 * **Area of Effect Splash:** Level 2 Veterans throw boulders dealing area splash damage (2.0 to 2.5 radius, 50% splash damage).
 * **Apprentices Can't Die:** Once placed on the battlefield, apprentices don't die. But can be locked if they aren't in the right milestone. 
@@ -192,7 +183,7 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 ## 4. 3-to-1 Super Apprentice Fusion (Level 3 Units Only)
 
 * **Rule:** Combine **3x Level 3 apprentices** of the **exact same specialisation branch**.
-* **Level Requirement:** Must be Level 3 (unlocked at 400 SP milestone, upgraded with 200 SP fee). Levels 0, 1, and 2 can't fuse.
+* **Level Requirement:** Must be Level 3 (unlocked at 1100 SP milestone, upgraded with 200 SP fee). Levels 0, 1, and 2 can't fuse.
 * **Where to Fuse:** Either on the **Reserve Bench** (Bench Fuse button + 3 occupied Level 3 slots) or the **Battlefield** (Troop Inspector Fuse button + selecting 2 more Level 3 units). Super Apprentices cannot fuse again and can be benched/redeployed.
 * **The Fusion Math ($3 \times 2\times = 6\times$):**
   * 3 individual Level 3 units produce $3.0\times$ power.
@@ -230,14 +221,16 @@ Once a tier is unlocked in your skill tree, you pay a fee per apprentice to upgr
 ---
 
 ## 6. Fortress Attack Damage Table (Deducted from the SP Pool)
-When an enemy reaches the fortress, it does attack damage directly against the SP pool and **dies immediately**:
+When an enemy reaches the fortress, it does attack damage directly against the SP pool and **dies immediately**. Breach damage scales with the current wave so a large SP pool still carries risk:
 
-| Enemy Archetype | Attack Damage (SP Deducted) | Balance Rationale |
+`damage = base * (1 + 0.25 * (wave - 1)) * difficultyMultiplier`
+
+| Enemy Archetype | Base Attack Damage | Balance Rationale |
 | :--- | :---: | :--- |
-| **`Sprint`** | **5 SP** | Fast but fragile. Requires 20 solo attacks to drain the base 100 SP alone. |
+| **`Sprint`** | **5 SP** | Fast but fragile. Late-wave breaches still punish missed defence. |
 | **`Grunt`** | **8 SP** | Standard infantry swarmer. A dense swarm reaching the fortress quickly drains SP. |
 | **`Disrupt`** | **12 SP** | Anti-magic explodes upon reaching the fortress, dealing medium-high SP damage. |
-| **`Juggernaut`** | **25 SP** | Massive ram. Dangerous threat that drains 25 SP per attack (4 attacks destroy the fortress). |
+| **`Juggernaut`** | **25 SP** | Massive ram. At wave 24 a breach deals 169 SP before difficulty scaling. |
 
 ---
 
@@ -256,25 +249,42 @@ When an enemy reaches the fortress, it does attack damage directly against the S
 
 ### A. Health Scaling Progression
 Enemy health increases from **Round 3**, and then steadily gains difficulty:
-* **Standard (Grunt):** 100 HP base; flat for Rounds 1–2; gains **+20 HP** each round starting from Round 3.
-* **Sprint:** 50 HP base; debuts on **Round 3** at base health; gains **+10 HP** each round starting from Round 4.
-* **Juggernaut:** 400 HP base; debuts on **Round 5** at base health; gains **+50 HP** each round starting from Round 6.
-* **Disrupt:** 200 HP base; debuts on **Round 6** at base health; gains **+30 HP** each round starting from Round 7.
+* **Standard (Grunt):** 60 HP base; flat for Rounds 1–2; gains **+20 HP** each round starting from Round 3.
+* **Sprint:** 30 HP base; debuts on **Round 3** at base health; gains **+10 HP** each round starting from Round 4.
+* **Juggernaut:** 300 HP base; debuts on **Round 6** at base health; gains **+50 HP** each round starting from Round 7.
+* **Disrupt:** 150 HP base; debuts on **Round 8** at base health; gains **+30 HP** each round starting from Round 9.
+
+One Level 0 recruit deals 20 damage per 1.25s, so early enemies must die inside a single 5-tile firing pass. The base health values are set to that threshold.
+
+Each enemy then multiplies its scaled health by **1.07x per scaling wave** (`healthGrowthPerWave`). Flat growth keeps early waves readable; compounding growth stops a fixed tower line from covering late waves. Effective Standard enemy health after the multiplier:
+
+| Wave | Standard HP (flat + 1.07x) |
+| :---: | :---: |
+| **Wave 5** | **147 HP** |
+| **Wave 10** | **378 HP** |
+| **Wave 15** | **771 HP** |
+| **Wave 20** | **1,420 HP** |
+| **Wave 25** | **2,465 HP** |
+| **Wave 30** | **4,123 HP** |
+| **Wave 35** | **6,718 HP** |
+| **Wave 40** | **10,726 HP** |
+
+The table below lists the flat component before the **1.07x** multiplier:
 
 | Wave | Standard Enemy (+20/wave) | Sprint Enemy (+10/wave) | Juggernaut Enemy (+50/wave) | Disrupt Enemy (+30/wave) |
 | :---: | :---: | :---: | :---: | :---: |
-| **Wave 1** | **100 HP** | *(not spawning)* | *(not spawning)* | *(not spawning)* |
-| **Wave 2** | **100 HP** *(flat base)* | *(not spawning)* | *(not spawning)* | *(not spawning)* |
-| **Wave 3** | **120 HP** | **50 HP** *(debut base)* | *(not spawning)* | *(not spawning)* |
-| **Wave 4** | **140 HP** | **60 HP** | *(not spawning)* | *(not spawning)* |
-| **Wave 5** | **160 HP** | **70 HP** | **400 HP** *(debut base)* | *(not spawning)* |
-| **Wave 6** | **180 HP** | **80 HP** | **450 HP** | **200 HP** *(debut base)* |
+| **Wave 1** | **60 HP** | *(not spawning)* | *(not spawning)* | *(not spawning)* |
+| **Wave 2** | **60 HP** *(flat base)* | *(not spawning)* | *(not spawning)* | *(not spawning)* |
+| **Wave 3** | **80 HP** | **30 HP** *(debut base)* | *(not spawning)* | *(not spawning)* |
+| **Wave 4** | **100 HP** | **40 HP** | *(not spawning)* | *(not spawning)* |
+| **Wave 5** | **120 HP** | **50 HP** | *(not spawning)* | *(not spawning)* |
+| **Wave 6** | **140 HP** | **60 HP** | **300 HP** *(debut base)* | *(not spawning)* |
 
 ### B. Wave-Tiered Spawn Distribution
 * **Waves 1–2:** 100% Standard enemies.
-* **Waves 3–4:** 50% Standard enemies, 50% Sprint enemies.
-* **Wave 5:** 47.5% Standard enemies, 32.5% Sprint enemies, 20% Juggernaut enemies.
-* **Waves 6+:** 45% Standard enemies, 30% Sprint enemies, 20% Juggernaut enemies, 5% Disrupt enemies.
+* **Waves 3–5:** 50% Standard enemies, 50% Sprint enemies.
+* **Waves 6–7:** 47.5% Standard enemies, 40.5% Sprint enemies, 12% Juggernaut enemies.
+* **Waves 8+:** 45% Standard enemies, 30% Sprint enemies, 20% Juggernaut enemies, 5% Disrupt enemies.
 
 ### C. Movement Speeds
 * **Standard (Grunt):** 2.0 units/s
@@ -284,8 +294,10 @@ Enemy health increases from **Round 3**, and then steadily gains difficulty:
 
 ### D. Wave Spawner Mechanics
 * **Spawn Intervals:** Begins at 0.4s and reduces by 0.05s per wave down to a 0.15s minimum.
-* **Group Sizing:** Group size increases by +1 every 2 waves (`currentWave % 2 == 0`).
+* **Group Sizing:** Group size increases by +1 every 2 waves (`currentWave % 2 == 0`), capped at **6**.
+* **Wave Enemy Cap:** No wave spawns more than **60** enemies.
 * **Wave Enemy Count Bonus Scaling:**
+  * First wave: **5** enemies.
   * Waves 1–4: +2 extra enemies per wave.
   * Waves 5–9: +3 extra enemies per wave.
   * Waves 10–14: +4 extra enemies per wave.
@@ -297,10 +309,36 @@ Enemy health increases from **Round 3**, and then steadily gains difficulty:
 
 * **Pre-Battle Pause:** The game starts paused (`Time.timeScale = 0f`, wave spawning paused) until the player confirms their settings in `DifficultySelectionHUD`. The Skill Tree is also automatically initialized at startup if missing from the scene.
 * **Difficulty Modifiers:**
-  * **Easy:** `150` Starting SP, `80` Base Enemy Health, `4s` between waves.
-  * **Medium:** `100` Starting SP, `100` Base Enemy Health, `3s` between waves.
-  * **Hard:** `60` Starting SP, `130` Base Enemy Health, `2s` between waves.
+  * **Easy:** `150` Starting SP, `0.85x` enemy HP and breach damage, `4s` between waves.
+  * **Medium:** `100` Starting SP, `1.0x` enemy HP and breach damage, `3s` between waves.
+  * **Hard:** `60` Starting SP, `1.2x` enemy HP and breach damage, `2s` between waves.
 * **Map Size Presets:** Each difficulty offers 3 map size presets that dynamically resize `Grid`, clip `DungeonTiles` ground/path tiles (preserving perimeter walls, towers, and props), and frame `Camera.main`:
   * **Easy:** Compact (`40x24`), Standard (`50x30`), Spacious (`60x36`).
   * **Medium:** Small (`45x26`), Default (`50x30`), Expansive (`55x34`).
   * **Hard:** Cramped (`38x22`), Grand (`50x30`), Colossal (`65x40`).
+
+---
+
+## 10. Visual Feedback
+
+The visual feedback is in `Main.unity` under `Visual Feedback`. Health bars and floating popups are prefab copies, so they can be adjusted in the inspector.
+
+### A. Enemies
+* Every hit flashes the enemy white and punches its scale briefly.
+* A small billboard health bar appears above an enemy after its first hit and turns green, then yellow, then red.
+* Damage numbers come from the hit point. They are summed/limited per enemy so chip damage does not spam the screen.
+* When killed a bigger red number, and the SP reward is shown.
+
+### B. Waves and Timer
+* A centred pop up announces each wave with its enemy count and shows each cleared wave.
+* The wave timer turns yellow at 3 seconds and turns red with a pulse at 1.5 seconds.
+* During a wave, the timer line shows how many enemies are left.
+
+### C. Skill Points
+* Gaining SP pulses the SP text and slider green and shows a floating `+N SP` popup.
+* Spending SP pulses them red. The `-N SP` popup appears where the action happened.
+* The milestone line flashes when the fortress crosses into a new milestone.
+* Skill tree nodes glow green when they become affordable, and a rejected unlock flashes red.
+
+### D. Fortress Breach
+* An enemy that reaches the fortress triggers a red screen flash, a short camera shake and a `-N SP` popup.

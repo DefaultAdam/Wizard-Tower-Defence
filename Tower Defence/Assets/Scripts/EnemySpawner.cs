@@ -8,15 +8,19 @@ public class EnemySpawner : MonoBehaviour
     public GameObject juggernautPrefab;
     public GameObject disruptPrefab;
     public int sprintStartWave = 3;
-    public int juggernautStartWave = 5;
-    public int disruptStartWave = 6;
+    public int juggernautStartWave = 6;
+    public int disruptStartWave = 8;
     public int healthScalingStartWave = 3; // wave when enemy health increase begins
+    public float healthGrowthPerWave = 1.07f; // compounding health multiplier each scaling wave
     public Grid grid; // reference to grid
-    public float timeBetweenWaves = 3f; // countdown between waves in seconds
+    public float timeBetweenWaves = 10f; // countdown between waves in seconds
     public float spawnInterval = 0.4f; // seconds between individual enemy spawns
     public float spawnRateIncrease = 0.05f; // reduction in spawn interval each wave
     public float minimumSpawnInterval = 0.15f; // lowest spawn interval limit
-    public int enemiesPerWave = 9; // number of enemies in first wave
+    public int enemiesPerWave = 5; // number of enemies in first wave
+    public int maxEnemiesPerWave = 60; // hard cap so late waves do not run away
+    public float difficultyHealthMultiplier = 1f; // difficulty health scaling applied to every enemy
+    public float breachDamageMultiplier = 1f; // difficulty fortress damage scaling
 
     public int baseEnemyBonus = 2; // extra enemies added each wave before round five
 
@@ -28,20 +32,18 @@ public class EnemySpawner : MonoBehaviour
     public int currentWave = 0; // current wave counter
 
     public int groupSize = 1; // number of enemies to spawn in each group
-    public float enemyBaseHealth = 100f; // starting enemy health
-    public float levelZeroHealthBonus = 10f; // health increase per round at level zero
-    public float levelOneHealthBonus = 20f; // health increase per round at level one
-    public float levelTwoHealthBonus = 30f; // health increase per round at level two
-    public float levelThreeHealthBonus = 50f; // health increase per round at level three
+    public int maxGroupSize = 6; // cap so late waves spawn a steadier stream
+    public float enemyBaseHealth = 100f; // fallback health used when an enemy has no stats
 
-    private float waveTimer = 3f; // countdown timer to next wave
+    private float waveTimer = 10f; // countdown timer to next wave
     private float spawnTimer = 0f; // countdown timer to next enemy spawn
     private int enemiesLeftToSpawn = 0; // remaining enemies to spawn in wave
     private int currentPathIndex = 0; // current path index to spawn on
+    private float enemyCountTimer = 0f; // refresh timer for the alive enemy count
+    private int aliveEnemyCount = 0; // enemies still on the board this wave
 
     public bool isWaveInProgress = false; // check if wave is actively running
-    private float currentEnemyHealth = 100f; // total health assigned to spawned enemies
-    private int highestMilestone = 0; // highest reached milestone level
+    private float currentEnemyHealth = 100f; // fallback health assigned when prefab stats are missing
 
     public static EnemySpawner instance; // static reference to enemy spawner
 
@@ -92,7 +94,16 @@ public class EnemySpawner : MonoBehaviour
 
             if (HUD.instance != null)
             {
-                HUD.instance.SetWaveInProgress();
+                // refresh the alive count a few times a second so the hud can show how many are left
+                enemyCountTimer -= Time.deltaTime;
+
+                if (enemyCountTimer <= 0f)
+                {
+                    enemyCountTimer = 0.25f;
+                    aliveEnemyCount = GameObject.FindGameObjectsWithTag("Enemy").Length;
+                }
+
+                HUD.instance.SetWaveInProgress(enemiesLeftToSpawn + aliveEnemyCount);
             }
 
             if (enemiesLeftToSpawn <= 0 && GameObject.FindWithTag("Enemy") == null)
@@ -100,16 +111,12 @@ public class EnemySpawner : MonoBehaviour
                 isWaveInProgress = false;
                 waveTimer = timeBetweenWaves;
 
-                if (HUD.instance != null && SkillTree.instance != null)
-                {
-                    bool fortressSurvived = HUD.instance.currentSP > 0;
-                    bool gameOver = HUD.instance.gameOverPanel != null && HUD.instance.gameOverPanel.activeSelf;
+                bool fortressSurvived = HUD.instance == null || HUD.instance.currentSP > 0;
+                bool gameOver = HUD.instance != null && HUD.instance.gameOverPanel != null && HUD.instance.gameOverPanel.activeSelf;
 
-                    if (fortressSurvived && !(gameOver))
-                    {
-                        SkillTree.instance.AwardTreeToken();
-                        HUD.instance.ShowTreeTokenReward();
-                    }
+                if (fortressSurvived && !gameOver)
+                {
+                    WaveBanner.ShowCleared();
                 }
             }
 
@@ -154,7 +161,7 @@ public class EnemySpawner : MonoBehaviour
             }
         }
 
-        return count;
+        return Mathf.Min(count, maxEnemiesPerWave);
     }
 
     // begin next enemy wave
@@ -191,7 +198,9 @@ public class EnemySpawner : MonoBehaviour
             HUD.instance.SetWave(currentWave);
         }
 
-        if (currentWave > 1 && currentWave % 2 == 0)
+        WaveBanner.ShowWave(currentWave, totalEnemies);
+
+        if (currentWave > 1 && currentWave % 2 == 0 && groupSize < maxGroupSize)
         {
             groupSize++;
         }
@@ -204,51 +213,6 @@ public class EnemySpawner : MonoBehaviour
         if (currentWave == 1)
         {
             currentEnemyHealth = enemyBaseHealth;
-        }
-        else
-        {
-            if (HUD.instance != null)
-            {
-                int currentMilestone = 0;
-
-                if (HUD.instance.currentSP >= 400)
-                {
-                    currentMilestone = 3;
-                }
-                else if (HUD.instance.currentSP >= 250)
-                {
-                    currentMilestone = 2;
-                }
-                else if (HUD.instance.currentSP >= 150)
-                {
-                    currentMilestone = 1;
-                }
-
-                if (currentMilestone > highestMilestone)
-                {
-                    highestMilestone = currentMilestone;
-                }
-            }
-
-            float healthIncrease = levelZeroHealthBonus;
-
-            if (highestMilestone >= 3)
-            {
-                healthIncrease = levelThreeHealthBonus;
-            }
-            else if (highestMilestone == 2)
-            {
-                healthIncrease = levelTwoHealthBonus;
-            }
-            else if (highestMilestone == 1)
-            {
-                healthIncrease = levelOneHealthBonus;
-            }
-
-            if (currentWave >= healthScalingStartWave)
-            {
-                currentEnemyHealth += healthIncrease;
-            }
         }
     }
 
@@ -305,7 +269,7 @@ public class EnemySpawner : MonoBehaviour
             return enemyPrefab;
         }
 
-        if (juggernautPrefab != null && roll < 0.20f)
+        if (juggernautPrefab != null && roll < 0.12f)
         {
             return juggernautPrefab;
         }
@@ -347,20 +311,25 @@ public class EnemySpawner : MonoBehaviour
             {
                 totalHealth = enemyScript.baseHealth;
 
-                // standard enemies begin scaling from round three
-                if (enemyScript.startWave <= 1)
+                // standard enemies scale from round three and specials from the wave after they debut
+                int firstScalingWave = enemyScript.startWave <= 1
+                    ? healthScalingStartWave
+                    : enemyScript.startWave + 1;
+
+                if (currentWave >= firstScalingWave)
                 {
-                    if (currentWave >= healthScalingStartWave)
-                    {
-                        totalHealth += (currentWave - healthScalingStartWave + 1) * enemyScript.healthPerWave;
-                    }
-                }
-                // special enemies start at base health on their first wave and scale thereafter
-                else if (currentWave > enemyScript.startWave)
-                {
-                    totalHealth += (currentWave - enemyScript.startWave) * enemyScript.healthPerWave;
+                    int scalingWaves = currentWave - firstScalingWave + 1;
+
+                    // flat growth keeps early waves readable
+                    totalHealth += scalingWaves * enemyScript.healthPerWave;
+
+                    // compounding growth makes late waves outpace linear tower damage
+                    totalHealth *= Mathf.Pow(healthGrowthPerWave, scalingWaves);
                 }
             }
+
+            // difficulty scales every enemy including the fallback health path
+            totalHealth *= difficultyHealthMultiplier;
 
             enemyHealth.maxHealth = totalHealth;
             enemyHealth.currentHealth = totalHealth;

@@ -12,17 +12,23 @@ A 3D grid-based tower defence game developed in Unity and deployed to WebGL. Def
 ### Game Objective
 * **Defend the Fortress:** Enemies walk along the grid paths towards the central fortress.
 * **Skill Points (SP):** Your SP pool is both the spending currency and the health of the fortress.
-* **Win Condition:** Gain **500 SP** to reach the Ultimate Skill milestone and defeat the enemy wizard.
+* **Win Condition:** Gain **3000 SP** to reach the Ultimate Skill milestone and defeat the enemy wizard.
 * **Loss Condition:** If enemy attacks reduce your fortress pool to **0 SP**, the fortress falls and the game is over.
 
 ### Controls
 | Input | Action |
 | :--- | :--- |
 | **Left Click** | Select a troop to inspect, place a troop on a valid grid tile, or click UI buttons. |
-| **Right Click** / **Escape** | Cancel troop placement or clear the current selection. |
+| **Right Click** | Cancel troop placement or clear the current selection. |
 | **Tab** | Open or close the Skill Tree window. |
-| **Escape** | Open the pause menu. |
-| **R** | Restart the game immediately. |
+| **Escape** | Open or close the pause menu. |
+| **Hold R** | Return to the main menu after holding for 1 second. |
+| **F** | Toggle game speed between 1x and 2x. |
+| **B** | Recruit a troop to the first empty reserve bench slot. |
+| **X** | Move the selected or hovered troop to the reserve bench. |
+| **Space** | Advance to the next cutscene slide. |
+
+All keyboard controls can be changed under **Settings > Controls** in the main menu. The in-game speed button under the wave timer also toggles 1x and 2x speed.
 
 ### Gameplay Guide
 
@@ -41,19 +47,18 @@ A 3D grid-based tower defence game developed in Unity and deployed to WebGL. Def
    * Left click any placed troop on the field to see its combat stats.
    * Once you reach the SP milestone and unlock the path in the skill tree, you can upgrade placed units on the field into specialised branches:
      * **Level 1 Apprentice:** Requires the 250 SP milestone and costs 100 SP to upgrade.
-     * **Level 2 Veteran:** Requires the 350 SP milestone and costs 150 SP to upgrade (or can be placed directly for 150 SP once unlocked).
-     * **Level 3 Master:** Requires the 400 SP milestone and costs 200 SP to upgrade.
+     * **Level 2 Veteran:** Requires the 650 SP milestone and costs 150 SP to upgrade (or can be placed directly for 150 SP once unlocked).
+     * **Level 3 Master:** Requires the 1100 SP milestone and costs 200 SP to upgrade.
 
 4. **Unlock Specialisations in the Skill Tree:**
-   * Players start with 0 tree tokens and earn 1 for every wave completed
    * Press **Tab** or click the Skill Tree button to open the skill tree window.
-   * Spend tree tokens to unlock paths across four magic branches.
+   * Spend SP to unlock paths across four magic branches.
 
 5. **Enemy Types:**
    * **Grunt:** Standard enemies that moves along the paths in groups from wave 1.
    * **Sprint:** Fast runner that moves quickly towards the fortress, starting from wave 3.
-   * **Juggernaut:** Heavily armoured tank with high health, starting from wave 5.
-   * **Disrupt:** anti-magic enemy, immune to bubble freezing and provides an aura that gives 25% resistance to freezing for nearby enemies, starting from wave 6
+   * **Juggernaut:** Heavily armoured tank with high health, starting from wave 6.
+   * **Disrupt:** anti-magic enemy, immune to bubble freezing and provides an aura that gives 25% resistance to freezing for nearby enemies, starting from wave 8
 
 ---
 

@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 // targeting priority options
@@ -111,6 +112,29 @@ public class Tower : MonoBehaviour
         }
     }
 
+    // quick scale pop so a freshly upgraded troop stands out
+    public void PlayUpgradePop()
+    {
+        StopAllCoroutines();
+        StartCoroutine(UpgradePop());
+    }
+
+    private IEnumerator UpgradePop()
+    {
+        Vector3 baseScale = transform.localScale;
+        float timer = 0f;
+
+        while (timer < 0.3f)
+        {
+            timer += Time.deltaTime;
+            float strength = 1f - Mathf.Clamp01(timer / 0.3f);
+            transform.localScale = baseScale * (1f + 0.25f * strength);
+            yield return null;
+        }
+
+        transform.localScale = baseScale;
+    }
+
     // upgrade recruit to apprentice branch with upgraded combat stats
     public void UpgradeToApprentice(Branch newBranch, Tower apprenticeTemplate)
     {
@@ -181,6 +205,14 @@ public class Tower : MonoBehaviour
             attackCooldown = masterTemplate.attackCooldown;
             damage = masterTemplate.damage;
             damagePerWave = masterTemplate.damagePerWave;
+        }
+        else
+        {
+            // level 3 should be a real power spike and not just a fusion prerequisite
+            attackRange *= 1.25f;
+            attackCooldown *= 0.75f;
+            damage *= 1.5f;
+            damagePerWave *= 1.5f;
         }
 
         level = 3;
