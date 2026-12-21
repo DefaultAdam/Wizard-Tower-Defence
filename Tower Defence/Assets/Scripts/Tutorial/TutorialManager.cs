@@ -10,6 +10,7 @@ public class TutorialManager : MonoBehaviour
     private int currentTutorialStep = 0;
     private GameObject activeEnemyTutorial;
     private bool enemySpawned = false;
+    private int benchCountBeforeDeploy = 0;
 
     void Start()
     {
@@ -48,6 +49,14 @@ public class TutorialManager : MonoBehaviour
             NextTutorialStep();
         }
         else if (currentTutorialStep == 6 && HasUpgradedTower())
+        {
+            NextTutorialStep();
+        }
+        else if (currentTutorialStep == 8 && ReserveBench.instance != null && ReserveBench.instance.benchedUnits >= 1)
+        {
+            NextTutorialStep();
+        }
+        else if (currentTutorialStep == 9 && ReserveBench.instance != null && ReserveBench.instance.benchedUnits < benchCountBeforeDeploy)
         {
             NextTutorialStep();
         }
@@ -95,6 +104,20 @@ public class TutorialManager : MonoBehaviour
         else if (currentTutorialStep == 7)
         {
             tutorialUI.ShowTutorialStep("Troop Successfully Upgraded!", "Your recruit has now become a Level 1 Apprentice that now has its own magic ability. Click Next to continue.", true);
+        }
+        else if (currentTutorialStep == 8)
+        {
+            EnsureMinimumSP(100);
+            tutorialUI.ShowTutorialStep("Step 6: Reserve Bench", "Send a unit to the Bench by selecting it and pressing X, or by pressing B / clicking a bench slot to hire. Benched units keep any upgrades and earn passive SP during each wave.", false);
+        }
+        else if (currentTutorialStep == 9)
+        {
+            benchCountBeforeDeploy = ReserveBench.instance != null ? ReserveBench.instance.benchedUnits : 1;
+            tutorialUI.ShowTutorialStep("Step 7: Deploy from Bench", "Deploy a unit from the Reserve Bench by clicking Deploy on it's slot or bydragging it onto a green tile.", false);
+        }
+        else if (currentTutorialStep == 10)
+        {
+            tutorialUI.ShowTutorialStep("Reserve Bench Completed!", "Benched units keep their current level and magic branch wheever they are redeployed. Click Next to continue.", true);
         }
     }
 
