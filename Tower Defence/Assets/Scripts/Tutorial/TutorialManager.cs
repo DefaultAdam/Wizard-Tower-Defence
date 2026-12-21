@@ -43,6 +43,14 @@ public class TutorialManager : MonoBehaviour
             enemySpawned = false;
             NextTutorialStep();
         }
+        else if (currentTutorialStep == 5 && HasUnlockedAnyBranch())
+        {
+            NextTutorialStep();
+        }
+        else if (currentTutorialStep == 6 && HasUpgradedTower())
+        {
+            NextTutorialStep();
+        }
     }
 
     void NextTutorialStep()
@@ -74,6 +82,60 @@ public class TutorialManager : MonoBehaviour
         {
             tutorialUI.ShowTutorialStep("Grunt Successfully Killed!", "Good Job killing the grunt! You earned 4 SP. Earning SP grows your pool so that you can buy more units and unlock upgrades. Click Next to continue.", true);
         }
+        else if (currentTutorialStep == 5)
+        {
+            EnsureMinimumSP(400);
+            tutorialUI.ShowTutorialStep("Step 4: Skill Tree", "We've given you 400 SP! Open the Skill Tree (Tab or the button) and unlock any Level 1 path (25 SP cost).", false);
+        }
+        else if (currentTutorialStep == 6)
+        {
+            EnsureMinimumSP(350);
+            tutorialUI.ShowTutorialStep("Step 5: Upgrade a Troop", "Close the Skill Tree, click the placed recruit on the map, and upgrade it to Level 1 (100 SP cost).", false);
+        }
+        else if (currentTutorialStep == 7)
+        {
+            tutorialUI.ShowTutorialStep("Troop Successfully Upgraded!", "Your recruit has now become a Level 1 Apprentice that now has its own magic ability. Click Next to continue.", true);
+        }
+    }
+
+    void EnsureMinimumSP(int targetSP)
+    {
+        if (HUD.instance != null && HUD.instance.currentSP < targetSP)
+        {
+            HUD.instance.AddSP(targetSP - HUD.instance.currentSP, false);
+        }
+    }
+
+    bool HasUnlockedAnyBranch()
+    {
+        if (SkillTree.instance == null)
+        {
+            return false;
+        }
+
+        foreach (Branch branch in SkillTree.branches)
+        {
+            if (SkillTree.instance.IsPathUnlocked(branch, 1))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool HasUpgradedTower()
+    {
+        Tower[] towers = FindObjectsOfType<Tower>();
+        foreach (Tower tower in towers)
+        {
+            if (tower.level >= 1)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     void SpawnTutorialEnemy(GameObject prefab, float health)
